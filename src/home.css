@@ -1,0 +1,733 @@
+.front {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 470px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--paper);
+}
+.landscapes,
+.landscape,
+.shade,
+.effects,
+.effects canvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+}
+.landscapes {
+  isolation: isolate;
+}
+.landscape {
+  background: center 55% / cover no-repeat;
+  opacity: 0;
+  /* Retain the outgoing photograph until the incoming one covers it. */
+  transition: opacity 0s 0.85s;
+}
+.landscape.active {
+  z-index: 1;
+  transition: opacity 0.85s cubic-bezier(0.3, 0.05, 0.23, 1);
+  opacity: 1;
+}
+.shade {
+  background:
+    linear-gradient(180deg, #040f2099 0%, transparent 27%, #03152f20 54%, #01142a14 68%, #071322cc),
+    radial-gradient(ellipse at 50% 38%, #10293d22, transparent 70%);
+  transition: opacity 0.55s;
+}
+.landscape.scene-0 .shade,
+.landscape.scene-1 .shade {
+  background:
+    linear-gradient(#051631ab, transparent 43%, #0c173d12 63%, #071534d6),
+    radial-gradient(ellipse at 50% 41%, #1f294c92 8%, #14244759 48%, transparent 85%);
+}
+.landscape.scene-1 .shade {
+  background:
+    linear-gradient(#171b45a8, #42416938 47%, #34265049 68%, #132351c9),
+    radial-gradient(ellipse at 50% 44%, #25244d80, transparent 64%);
+}
+.effects {
+  mask-image: linear-gradient(
+    transparent 0,
+    transparent calc(var(--bar) * 0.68),
+    black calc(var(--bar) * 1.25)
+  );
+  overflow: hidden;
+}
+.effects.still .shooting {
+  animation-play-state: paused;
+}
+.shooting {
+  position: absolute;
+  left: 82%;
+  top: 13%;
+  width: clamp(80px, 10vw, 225px);
+  height: 1px;
+  background: linear-gradient(to right, #fff, #d4eaff7a 26%, transparent);
+  animation: meteor 14s -1.3s infinite both;
+}
+.shooting:before {
+  content: '';
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 8px 1px white;
+}
+.small-star {
+  top: 16%;
+  left: 21%;
+  width: 103px;
+  animation-delay: -7.5s;
+  animation-duration: 16s;
+}
+.last-star {
+  top: 21%;
+  left: 91%;
+  width: 70px;
+  animation-delay: -12.5s;
+  animation-duration: 17s;
+}
+.hero {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+}
+.eventline {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  font: 500 15px/1.4 var(--sans);
+  letter-spacing: 0.22em;
+  white-space: nowrap;
+}
+.eventline span {
+  font: 400 0.88em/1.4 var(--mono);
+  letter-spacing: 0.24em;
+}
+.eventline i {
+  width: 36px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.52;
+}
+.hero .eventline {
+  color: #fff6e4;
+}
+.song-title {
+  position: relative;
+  text-align: center;
+  line-height: 1;
+}
+.ocean-title {
+  font: 600 1em/0.84 var(--hand);
+  letter-spacing: 0.012em;
+  font-synthesis: weight;
+  font-kerning: normal;
+  white-space: nowrap;
+  width: fit-content;
+  padding: 0.3em 0.26em 0.58em;
+  background: linear-gradient(104deg, #ffeaa0 0%, #ff8db7 48%, #4fb8ff 100%);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: url(#ink) drop-shadow(0 2px 2px rgb(32 23 68 / 0.34))
+    drop-shadow(0 0 20px rgb(255 238 190 / 0.16));
+  pointer-events: none;
+}
+.autumn-title span {
+  white-space: nowrap;
+}
+.autumn-title {
+  text-wrap: balance;
+  font: 700 1em/1.26 var(--autumn-serif);
+  letter-spacing: 0.01em;
+  padding-left: 0.01em;
+  color: #2f4f3e;
+  transform: rotate(-1.1deg);
+  text-shadow:
+    0 0 26px rgba(255, 255, 255, 0.92),
+    0 2px 6px rgba(92, 58, 46, 0.1);
+}
+.hero .ocean-title {
+  font-size: min(15.8vw, 25.2vh, 326px);
+  margin: -0.127em auto -0.16em;
+}
+.actions {
+  position: relative;
+}
+.hero .actions {
+  gap: 32px;
+}
+.hero .action {
+  font-size: 14px;
+  height: 48px;
+  min-width: 140px;
+  letter-spacing: 0.1em;
+}
+.hero .action.primary {
+  box-shadow: 0 7px 30px #020b211f;
+}
+.hero .action.secondary {
+  background: transparent;
+  min-width: unset;
+  gap: 9px;
+  backdrop-filter: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0 3px;
+  position: relative;
+  font-weight: 500;
+  text-shadow: 0 1px 8px #11254770;
+}
+.hero .action.secondary:hover {
+  background: transparent;
+  transform: none;
+}
+.hero .action.secondary:after {
+  content: '';
+  position: absolute;
+  bottom: 7px;
+  inset-inline: 3px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.45;
+  transform: scaleX(0.72);
+  transform-origin: left;
+  transition: opacity 0.25s, transform 0.27s ease-out;
+}
+.hero .action.secondary:is(:hover, :focus-visible):after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+.hero .action.secondary svg,
+.explore svg {
+  transition: transform 0.27s;
+}
+.hero .action.secondary:is(:hover, :focus-visible) svg,
+.posters a:hover .explore svg {
+  transform: translate(2px, -2px);
+}
+.front-foot {
+  position: absolute;
+  bottom: clamp(30px, 5.5vh, 85px);
+  inset-inline: var(--gutter);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.lyric,
+.scenes {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.lyric {
+  min-width: 0;
+  gap: 0;
+  flex: 1;
+  min-height: 64px;
+  text-shadow: 0 1px 5px #0004;
+}
+.lyric button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 44px;
+  opacity: 0.85;
+  transition: opacity 0.25s;
+}
+.lyric button:hover,
+.lyric button:focus-visible {
+  opacity: 1;
+}
+.lyric-time {
+  width: 30px;
+  position: absolute;
+  rotate: -90deg;
+}
+.lyric-time circle:last-child {
+  animation: time-progress linear both;
+}
+@keyframes time-progress {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.lyric .lyric-line {
+  width: auto;
+  flex: 1;
+  min-width: 0;
+  opacity: 1;
+  height: auto;
+  min-height: 44px;
+  text-align: left;
+  justify-items: start;
+  align-content: center;
+  gap: 2px;
+  order: 1;
+  margin-left: 10px;
+}
+.lyric-line span {
+  font: 500 clamp(15px, 1.24vw, 21px) / 1.43 var(--serif);
+  letter-spacing: 0.025em;
+  text-wrap: balance;
+  animation: lyric-in 0.55s ease-out both;
+}
+@keyframes lyric-in {
+  from {
+    opacity: 0.3;
+    transform: translateY(4px);
+  }
+}
+.lyric small {
+  font: 400 11px/1.5 var(--sans);
+  letter-spacing: 0.06em;
+  opacity: 0.8;
+}
+.collage .lyric {
+  flex: 0 1 clamp(445px, 40vw, 660px);
+  text-shadow: none;
+}
+.collage .lyric .lyric-line {
+  order: 0;
+  justify-items: center;
+  text-align: center;
+  margin: 0;
+}
+.scenes span {
+  font: 400 12px/1 var(--sans);
+  letter-spacing: 0.17em;
+  margin-right: 7px;
+}
+.scenes button {
+  width: 62px;
+  aspect-ratio: 1.6;
+  position: relative;
+  transition: opacity 0.35s;
+  opacity: 0.65;
+}
+.scenes img {
+  border-radius: 4px;
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+  border: 1px solid #fff5;
+}
+.scenes button:after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border: 1px solid #fff;
+  border-radius: 7px;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.scenes button[aria-pressed='true'],
+.scenes button:hover,
+.scenes button[aria-pressed='true']:after {
+  opacity: 1;
+}
+[data-theme='autumn'] .home .masthead {
+  background: linear-gradient(#fff4deab 0%, #fff4de42 55%, transparent);
+}
+[data-theme='autumn'] .home .switcher button:not([aria-pressed='true']) {
+  opacity: 0.82;
+}
+.collage .shade {
+  background: linear-gradient(#fff7e4ed, transparent 22%, transparent 68%, #f9efd6c9);
+}
+.collage .hero {
+  top: 46%;
+}
+.collage .eventline {
+  color: #745031;
+  font-family: var(--autumn-serif);
+}
+.collage .hero .autumn-title {
+  font-size: min(5.38vw, 9.1vh, 116px);
+  margin: clamp(38px, 6.2vh, 90px) auto clamp(45px, 6.8vh, 90px);
+  max-width: 82vw;
+}
+.collage .action.secondary {
+  text-shadow: none;
+}
+.collage .front-foot {
+  justify-content: center;
+}
+.collage .lyric {
+  color: #422f1e;
+  position: relative;
+  isolation: isolate;
+}
+.collage .lyric:before {
+  content: '';
+  position: absolute;
+  inset: -8px -20px;
+  background: #f8e8ced9;
+  z-index: -1;
+  filter: blur(14px);
+}
+.collage .lyric-line span {
+  font-style: italic;
+  font-weight: 600;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes meteor {
+  0% {
+    transform: rotate(-31deg) translateX(45%);
+    opacity: 0;
+  }
+  6% {
+    opacity: 0.9;
+  }
+  18%,
+  100% {
+    transform: rotate(-31deg) translateX(-144%);
+    opacity: 0;
+  }
+}
+@media (max-width: 900px) {
+  .ocean-title {
+    filter: url(#ink-small) drop-shadow(0 2px 2px rgba(32, 23, 68, 0.34));
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .landscape {
+    background-position: 68% center;
+  }
+  .hero .ocean-title {
+    font-size: 22.8vw;
+    margin: 0 auto -0.1em;
+  }
+  .collage .landscapes {
+    background: #eddcc4 url(/art/autumn.jpg) 84% bottom/auto 58% no-repeat;
+  }
+  .collage .landscapes:after {
+    content: '';
+    position: absolute;
+    inset: 26% 0 10%;
+    background: linear-gradient(transparent, #f0dfc7 23%, #f0dfc7 37%, transparent);
+  }
+  .collage .landscape {
+    background-position: 14% top;
+    background-size: auto 56%;
+    mask-image: linear-gradient(black 20%, transparent 42%);
+  }
+  .collage .hero .autumn-title {
+    font-size: 9vw;
+    max-width: 89vw;
+  }
+  .collage .hero {
+    top: 44%;
+  }
+}
+@media (max-width: 740px) {
+  .front-foot {
+    bottom: 5.2vh;
+    gap: 14px;
+  }
+  .eventline {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    gap: 12px;
+  }
+  .eventline i {
+    width: 24px;
+  }
+  .hero .actions {
+    gap: 25px;
+  }
+  .hero .action {
+    font-size: 13px;
+    height: 44px;
+    min-width: 123px;
+  }
+  .scenes {
+    gap: 9px;
+  }
+  .scenes span {
+    display: none;
+  }
+  .scenes button {
+    width: 45px;
+  }
+  .lyric {
+    gap: 1px;
+  }
+  .lyric-line span {
+    font-size: 14px;
+  }
+}
+@media (max-width: 540px) {
+  .hero {
+    top: 42%;
+  }
+  .hero .ocean-title {
+    font-size: 25.4vw;
+    margin: 0.08em auto -0.05em;
+  }
+  .hero .action.secondary {
+    text-shadow: 0 1px 5px #03091eee;
+  }
+  .landscape.scene-1 .shade {
+    background: linear-gradient(#161942bf, #42416966 47%, #34265073 68%, #132351d9);
+  }
+  .collage .hero .action.secondary {
+    text-shadow: none;
+  }
+  .collage .landscape {
+    background-position: 6% top;
+  }
+  .collage .landscapes {
+    background-position: 89% bottom;
+  }
+  .collage .hero .autumn-title {
+    font-size: 10.5vw;
+    margin: 4.8vh auto;
+  }
+  .front-foot {
+    flex-direction: column;
+    gap: 13px;
+  }
+  .lyric {
+    width: min(100%, 435px);
+    min-height: 64px;
+    text-align: center;
+  }
+  .lyric-line span {
+    font-size: 14px;
+  }
+  .collage .lyric {
+    flex: 0 0 auto;
+  }
+  .lyric .lyric-line {
+    order: 0;
+    justify-items: center;
+    text-align: center;
+    margin: 0;
+  }
+  .lyric button:not(.lyric-line) {
+    width: 38px;
+  }
+  .lyric small {
+    font-size: 10px;
+  }
+  .scenes {
+    gap: 13px;
+  }
+  .scenes button {
+    width: 53px;
+  }
+  .collage .front-foot {
+    bottom: 8vh;
+  }
+  .collage .lyric:before {
+    filter: blur(8px);
+  }
+}
+@media (max-width: 370px) {
+  .hero .ocean-title {
+    font-size: 24.5vw;
+  }
+}
+@media (max-height: 570px) and (orientation: landscape) {
+  .front {
+    min-height: 320px;
+  }
+  .hero,
+  .collage .hero {
+    top: 47%;
+  }
+  .hero .ocean-title {
+    font-size: 22vh;
+    margin: -0.1em auto -0.28em;
+  }
+  .collage .hero .autumn-title {
+    font-size: min(5.8vw, 9vh);
+    margin: 4.6vh auto;
+  }
+  .eventline {
+    font-size: 11px;
+  }
+  .front-foot {
+    bottom: 4vh;
+    flex-direction: row;
+  }
+  .hero .action {
+    height: 38px;
+    min-width: 114px;
+    font-size: 12px;
+  }
+  .lyric {
+    min-height: 46px;
+  }
+  .lyric-line span {
+    font-size: 13px;
+  }
+  .scenes button {
+    width: 49px;
+  }
+}
+@media (max-height: 560px) and (orientation: portrait) {
+  .front-foot {
+    bottom: 15px;
+    gap: 5px;
+  }
+  .hero {
+    top: 39%;
+  }
+  .hero .ocean-title {
+    font-size: min(24vw, 17vh);
+  }
+  .collage .hero .autumn-title {
+    font-size: min(10vw, 7vh);
+    margin: 3vh auto;
+  }
+}
+@media (max-height: 440px) and (orientation: landscape) {
+  .lyric {
+    min-width: 0;
+  }
+  .lyric button:not(.lyric-line) {
+    width: 32px;
+  }
+  .lyric .lyric-line {
+    margin-left: 3px;
+  }
+  .lyric small {
+    font-size: 10px;
+    line-height: 1.2;
+    letter-spacing: 0;
+  }
+  .lyric-line span {
+    font-size: 12px;
+  }
+  .scenes button {
+    width: 41px;
+  }
+  .front-foot {
+    bottom: 2vh;
+    gap: 10px;
+  }
+}
+@media (max-width: 540px) and (orientation: landscape) {
+  .front-foot {
+    inset-inline: 3vw;
+  }
+  .front:not(.collage) .lyric {
+    flex: 1;
+  }
+  .scenes {
+    gap: 8px;
+  }
+  .scenes button {
+    width: 36px;
+  }
+}
+@media (max-height: 350px) and (orientation: landscape) {
+  .hero,
+  .collage .hero {
+    top: 46%;
+  }
+  .hero .ocean-title {
+    font-size: 20vh;
+  }
+  .collage .hero .autumn-title {
+    margin: 3vh auto;
+  }
+  .front-foot {
+    bottom: 5px;
+  }
+}
+@media (hover: hover) {
+  .scenes img {
+    transition: filter 0.35s ease;
+  }
+  .scenes button:hover img {
+    filter: brightness(1.12);
+  }
+}
+@media (forced-colors: active) {
+  .ocean-title {
+    color: CanvasText;
+    -webkit-text-fill-color: currentColor;
+    filter: none;
+  }
+  .scenes [aria-pressed='true'] {
+    outline: 2px solid Highlight;
+  }
+}
+/* Separate the lettered layers from the photos so both song titles never
+   occupy the same space halfway through a theme change. */
+@media (prefers-reduced-motion: no-preference) {
+  .front .hero {
+    view-transition-name: ocean-song;
+  }
+  .front .front-foot {
+    view-transition-name: ocean-lyrics;
+  }
+  .collage .hero {
+    view-transition-name: autumn-song;
+  }
+  .collage .front-foot {
+    view-transition-name: autumn-lyrics;
+  }
+
+  ::view-transition-old(ocean-song),
+  ::view-transition-old(autumn-song),
+  ::view-transition-old(ocean-lyrics),
+  ::view-transition-old(autumn-lyrics) {
+    animation: cover-exit 275ms ease-in both;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-new(ocean-song),
+  ::view-transition-new(autumn-song) {
+    animation: cover-enter 535ms 280ms cubic-bezier(0.21, 0.66, 0.24, 1) both;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-new(ocean-lyrics),
+  ::view-transition-new(autumn-lyrics) {
+    animation: cover-enter 440ms 430ms ease-out both;
+    mix-blend-mode: normal;
+  }
+}
+@keyframes cover-exit {
+  to {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+}
+@keyframes cover-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

@@ -1,0 +1,248 @@
+/* Shared controls for the two archived side screens. */
+:root {
+  --accent: #ffd69d;
+  --console: rgb(32 22 16 / 0.85);
+}
+body[data-stage] {
+  --accent: #a8edff;
+  --console: rgb(8 21 40 / 0.84);
+}
+#app,
+#stage {
+  touch-action: pan-y pinch-zoom;
+  -webkit-tap-highlight-color: transparent;
+}
+#replay {
+  position: fixed;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  width: min(510px, 94vw);
+  padding: 4px 18px 4px 6px;
+  color: #fff;
+  background: var(--console);
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 100px;
+  box-shadow: 0 4px 22px rgb(0 0 0 / 0.16);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  font:
+    500 12px/1.1 ui-monospace,
+    'SFMono-Regular',
+    Consolas,
+    monospace;
+  font-variant-numeric: tabular-nums;
+}
+#replay button {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+#replay button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+#replay button:enabled:hover {
+  background-color: rgb(255 255 255 / 0.12);
+}
+#replay button:focus-visible,
+#replay input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+#replay #play {
+  color: var(--accent);
+}
+#replay svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+#replay #play svg {
+  width: 23px;
+  height: 23px;
+}
+#replay output {
+  white-space: nowrap;
+  color: rgb(255 255 255 / 0.68);
+}
+#replay output b {
+  color: var(--accent);
+}
+#replay input {
+  --position: 0%;
+  --track: linear-gradient(
+    to right,
+    var(--accent) var(--position),
+    rgb(255 255 255 / 0.26) var(--position)
+  );
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  margin: 0 14px 0 8px;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  accent-color: var(--accent);
+  touch-action: none;
+}
+#replay input::-webkit-slider-runnable-track {
+  background: var(--track);
+  height: 3px;
+  border-radius: 6px;
+}
+#replay input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  height: 12px;
+  width: 12px;
+  background: var(--accent);
+  border-radius: 50%;
+  margin-top: -4.5px;
+}
+#replay input::-moz-range-track {
+  background: var(--track);
+  height: 3px;
+  border-radius: 6px;
+}
+#replay input::-moz-range-thumb {
+  height: 12px;
+  width: 12px;
+  background: var(--accent);
+  border-radius: 50%;
+  border: 0;
+}
+@media (max-width: 360px), (max-height: 420px) {
+  #replay {
+    bottom: max(6px, env(safe-area-inset-bottom));
+    padding: 1px 12px 1px 3px;
+  }
+  #replay button {
+    width: 38px;
+    height: 38px;
+  }
+}
+@media (max-height: 480px) {
+  #lyrics {
+    bottom: 46px;
+  }
+  #replay {
+    bottom: max(6px, env(safe-area-inset-bottom));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+/* Keep the day photograph and its moving shoreline registered to the
+   same crop. Portrait screens can then see the right reflection at x=1530. */
+@media (max-aspect-ratio: 4/5) {
+  .scene[data-stage='day-beach'] .scene-photo,
+  .scene[data-stage='sunset-beach'] .scene-photo {
+    background-position: 70% center;
+  }
+  .ro-day {
+    left: 70%;
+    transform: translate(-70%, -50%);
+  }
+}
+/* Leave controls active. replay.js pauses finite lyric effects separately. */
+body.paused #floaters *,
+body.paused #scenes *,
+.scene:not(.is-active) .scene-photo {
+  animation-play-state: paused !important;
+}
+/* The native menu is transparent over a compact chapter and page readout. */
+#replay .chapters {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding-inline: 4px;
+  border-radius: 6px;
+}
+#replay .chapters:hover {
+  background-color: rgb(255 255 255 / 0.09);
+}
+#replay .chapters:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+}
+#replay .chapters svg {
+  width: 13px;
+  height: 13px;
+}
+#replay .part {
+  font:
+    500 12px/1.4 'Noto Sans SC',
+    sans-serif;
+  min-width: 4em;
+  text-align: right;
+  letter-spacing: 0.04em;
+}
+#replay .chapters select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font:
+    14px 'Noto Sans SC',
+    sans-serif;
+}
+@media (max-width: 480px) {
+  #replay .chapters {
+    gap: 3px;
+    padding: 0;
+  }
+  #replay .part {
+    display: none;
+  }
+  #replay input {
+    margin-inline: 5px 10px;
+  }
+}
+#stage #lyrics .lyric-box:has(.name-grid)::before {
+  content: '';
+  position: absolute;
+  inset: -3% -2%;
+  z-index: -1;
+  background: linear-gradient(
+    124deg,
+    rgba(255, 247, 227, 0.89),
+    rgba(254, 246, 228, 0.67),
+    rgba(255, 246, 227, 0.9)
+  );
+  filter: blur(clamp(10px, 1.8vw, 32px));
+}
+#stage .name-grid {
+  text-shadow: 0 1px 2px #fff8e8;
+}
+#stage #lyrics .names-heading {
+  color: #764a28 !important;
+}
+#stage #lyrics .lyric-box:not(.card) .line:not(.warm-line) {
+  text-shadow:
+    0 0 0.13em #fff7e8a0,
+    0 0 0.46em #fff4e592;
+}

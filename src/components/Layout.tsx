@@ -1,160 +1,116 @@
-import { Outlet, useLocation } from 'react-router-dom'
-import { useEffect, useRef, useState, useCallback } from 'react'
-import Navbar from './Navbar'
+import { Link, Outlet, useLocation, useMatch } from 'react-router-dom'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { ArrowUp } from 'lucide-react'
+import { siteConfig } from '@/data/site'
 import { useThemeStore } from '@/store/themeStore'
+import { shows } from '@/data/shows'
+import Navbar from './Navbar'
 
-function ScrollProgress() {
-  const [progress, setProgress] = useState(0)
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollTop = window.scrollY
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight
-      const scrollPercent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0
-      setProgress(scrollPercent)
+function Opening() {
+  const [show, setShow] = useState(() => {
+    try {
+      return (
+        !localStorage.getItem('lightsdark-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches
+      )
+    } catch {
+      return false
     }
-
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
-
-  if (progress <= 0) return null
-
-  return (
-    <div
-      className="scroll-progress"
-      style={{ width: `${progress}%` }}
-    />
-  )
-}
-
-function CursorGlow() {
-  const glowRef = useRef<HTMLDivElement>(null)
-  const rafRef = useRef<number>(0)
-  const posRef = useRef({ x: -500, y: -500 })
-
-  const handleMouseMove = useCallback((e: MouseEvent) => {
-    posRef.current = { x: e.clientX, y: e.clientY }
-  }, [])
-
+  })
   useEffect(() => {
-    const glow = glowRef.current
-    if (!glow) return
-
-    const canHover = window.matchMedia('(hover: hover)').matches
-    if (!canHover) return
-
-    const updatePosition = () => {
-      glow.style.left = `${posRef.current.x}px`
-      glow.style.top = `${posRef.current.y}px`
-      rafRef.current = requestAnimationFrame(updatePosition)
+    if (!show) return
+    try {
+      localStorage.setItem('lightsdark-intro', 'yes')
+    } catch {
+      /* optional */
     }
-
-    window.addEventListener('mousemove', handleMouseMove)
-    rafRef.current = requestAnimationFrame(updatePosition)
-
+    const end = () => setShow(false)
+    const timer = setTimeout(end, 2250)
+    window.addEventListener('keydown', end)
     return () => {
-      window.removeEventListener('mousemove', handleMouseMove)
-      cancelAnimationFrame(rafRef.current)
+      clearTimeout(timer)
+      window.removeEventListener('keydown', end)
     }
-  }, [handleMouseMove])
-
-  return <div ref={glowRef} className="cursor-glow" />
+  }, [show])
+  return show ? (
+    <button className="opening" onClick={() => setShow(false)} aria-label="跳过开场">
+      <span>Hi!</span>
+      <span>We're Lightsdark</span>
+      <small>跳过开场 →</small>
+    </button>
+  ) : null
 }
 
 export default function Layout() {
-  const theme = useThemeStore((s) => s.theme)
-  const location = useLocation()
-  const isHome = location.pathname === '/'
-  const mainRef = useRef<HTMLElement>(null)
-
-  // Sync data-theme to DOM on mount and theme change
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme)
-  }, [theme])
-
-  useEffect(() => {
-    if (isHome) {
-      document.body.style.overflow = 'hidden'
-      document.documentElement.style.overflow = 'hidden'
-    } else {
-      document.body.style.overflow = ''
-      document.documentElement.style.overflow = ''
+  const { pathname, key } = useLocation()
+  const path = pathname.replace(/\/+$/, '').toLowerCase() || '/'
+  const home = path === '/'
+  const side = useMatch('/live/:side')?.params.side
+  const main = useRef<HTMLElement>(null)
+  const lastKey = useRef(key)
+  const setTheme = useThemeStore((s) => s.setTheme)
+  useLayoutEffect(() => {
+    const show = side === 'autumn' || side === 'ocean' ? shows[side] : undefined
+    if (show) setTheme(show.id)
+    document.title =
+      (show?.title || siteConfig.navItems.find((n) => n.path === path)?.label || '首页') +
+      ' · ' + siteConfig.bandName + ' ' + siteConfig.bandNameEn
+    window.scrollTo(0, 0)
+    if (lastKey.current !== key) {
+      lastKey.current = key
+      main.current?.focus({ preventScroll: true })
     }
-    return () => {
-      document.body.style.overflow = ''
-      document.documentElement.style.overflow = ''
-    }
-  }, [isHome])
+  }, [path, key, side, setTheme])
 
-  // Page transition effect
-  useEffect(() => {
-    const main = mainRef.current
-    if (!main) return
-    main.classList.add('page-transition-enter')
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        main.classList.remove('page-transition-enter')
-        main.classList.add('page-transition-enter-active')
-        setTimeout(() => {
-          main.classList.remove('page-transition-enter-active')
-        }, 500)
-      })
-    })
-  }, [location.pathname])
+  function returnToTop() {
+    document.querySelector<HTMLElement>('.masthead .brand')?.focus({ preventScroll: true })
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+    window.scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' })
+  }
 
   return (
-    <div
-      className="min-h-screen transition-colors duration-700 relative"
-      style={{ backgroundColor: 'var(--color-bg)', color: 'var(--color-text)' }}
-    >
-      <ScrollProgress />
-      <CursorGlow />
-
-      {/* Decorative ambient glow - top-right */}
-      <div
-        className="fixed top-[-15%] right-[-5%] w-[600px] h-[600px] rounded-full pointer-events-none transition-opacity duration-1000"
-        style={{
-          background: 'var(--color-accent)',
-          filter: 'blur(180px)',
-          opacity: 0.05,
+    <div className={home ? 'shell home' : 'shell inner'}>
+      <svg aria-hidden="true" width="0" height="0" style={{ position: 'absolute' }}>
+        <defs>
+          <filter id="ink" x="-60%" y="-120%" width="220%" height="340%" colorInterpolationFilters="sRGB">
+            <feMorphology in="SourceGraphic" operator="erode" radius="0.32" />
+          </filter>
+          <filter
+            id="ink-small"
+            x="-60%"
+            y="-120%"
+            width="220%"
+            height="340%"
+            colorInterpolationFilters="sRGB"
+          >
+            <feMorphology in="SourceGraphic" operator="erode" radius="0.1" />
+          </filter>
+        </defs>
+      </svg>
+      <a
+        className="skip-navigation"
+        href="#main-content"
+        onClick={(event) => {
+          event.preventDefault()
+          main.current?.focus()
         }}
-      />
-      {/* Decorative ambient glow - bottom-left */}
-      <div
-        className="fixed bottom-[-10%] left-[-5%] w-[500px] h-[500px] rounded-full pointer-events-none transition-opacity duration-1000"
-        style={{
-          background: 'var(--color-accent-secondary)',
-          filter: 'blur(150px)',
-          opacity: 0.03,
-        }}
-      />
-
-      {!isHome && <Navbar />}
-      <main ref={mainRef} className={isHome ? '' : 'pt-16'}>
+      >
+        跳到主要内容
+      </a>
+      <Navbar />
+      <main id="main-content" key={pathname} ref={main} tabIndex={-1}>
         <Outlet />
       </main>
-      {!isHome && (
-        <footer
-          className="border-t py-6 mt-12 pb-safe"
-          style={{ borderColor: 'var(--color-border)' }}
-        >
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <p
-              className="text-sm font-scifi tracking-widest uppercase"
-              style={{ color: 'var(--color-text-muted)' }}
-            >
-              &copy; {new Date().getFullYear()} Lightsdark Band
-            </p>
-            <p
-              className="text-xs mt-1"
-              style={{ color: 'var(--color-text-muted)', opacity: 0.6 }}
-            >
-              暗夜星空乐队官方网站
-            </p>
-          </div>
+      {!home && (
+        <footer>
+          <Link to="/">✦ LIGHTSDARK BAND</Link>
+          <span>{siteConfig.slogan}</span>
+          <button onClick={returnToTop}>
+            回到顶部 <ArrowUp size={15} />
+          </button>
         </footer>
       )}
+
+      {home && <Opening />}
     </div>
   )
 }

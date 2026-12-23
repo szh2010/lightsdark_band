@@ -4,8 +4,48 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // Reserve the selected theme before React starts and prioritize its cover.
+      ;(() => {
+        const detail = /^\/live\/(autumn|ocean)\/?$/.exec(location.pathname)
+        let side = detail?.[1]
+        try {
+          side ||= localStorage.getItem('lightsdark-side')
+        } catch {}
+        const autumn = side === 'autumn'
+        document.documentElement.dataset.theme = autumn ? 'autumn' : 'ocean'
+        if (location.pathname === '/' || detail) {
+          const cover = document.createElement('link')
+          cover.rel = 'preload'
+          cover.as = 'image'
+          cover.fetchPriority = 'high'
+          cover.href = autumn ? '/art/autumn.jpg' : '/art/night.jpeg'
+          document.head.append(cover)
+        }
+      })()
+    </script>
+    <style>
+      html {
+        background-color: #0b1522;
+      }
+      html[data-theme='autumn'] {
+        background-color: #f8f4eb;
+      }
+    </style>
+    <link rel="stylesheet" href="/fonts/stage.css" />
+    <link
+      rel="preload"
+      href="/fonts/playfair-display-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="preload" href="/art/waterfall.woff2" as="font" type="font/woff2" crossorigin />
     <title>暗夜星空乐队 Lightsdark Band - 官方网站</title>
-    <meta name="description" content="暗夜星空乐队（Lightsdark Band）官方网站 - 校园流行乐队，演出信息、照片展示、表演视频下载" />
+    <meta
+      name="description"
+      content="暗夜星空乐队（Lightsdark Band）官方网站 - 校园流行乐队，演出信息、照片展示、表演视频下载"
+    />
     <meta name="keywords" content="暗夜星空乐队,Lightsdark Band,校园乐队,流行摇滚,演出视频,乐队官网" />
     <meta name="author" content="暗夜星空乐队 Lightsdark Band" />
     <meta name="robots" content="index, follow" />
@@ -21,19 +61,19 @@
     <meta name="twitter:title" content="暗夜星空乐队 Lightsdark Band - 官方网站" />
     <meta name="twitter:description" content="在暗夜中闪耀，用音乐点亮星空。校园流行乐队官方网站。" />
 
-    <link rel="canonical" href="https://lightsdark-band.cn" />
+    <link rel="canonical" href="https://band.lightsdark.com/" />
 
     <!-- Structured Data -->
     <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "MusicGroup",
-      "name": "暗夜星空乐队",
-      "alternateName": "Lightsdark Band",
-      "description": "校园流行乐队",
-      "genre": ["Pop Rock", "Indie"],
-      "foundingDate": "2023"
-    }
+      {
+        "@context": "https://schema.org",
+        "@type": "MusicGroup",
+        "name": "暗夜星空乐队",
+        "alternateName": "Lightsdark Band",
+        "description": "校园流行乐队",
+        "genre": ["Pop Rock", "Indie"],
+        "foundingDate": "2024"
+      }
     </script>
   </head>
   <body>

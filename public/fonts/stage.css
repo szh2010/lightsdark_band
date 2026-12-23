@@ -1,0 +1,89 @@
+@font-face {
+  font-family: 'Playfair Display';
+  font-weight: 400 900;
+  font-style: normal;
+  src: url('playfair-display-latin-wght-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Playfair Display';
+  font-weight: 400 900;
+  font-style: italic;
+  src: url('playfair-display-latin-wght-italic.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Anton';
+  font-weight: 400;
+  font-style: normal;
+  src: url('anton-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Space Mono';
+  font-weight: 400;
+  font-style: normal;
+  src: url('space-mono-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Space Mono';
+  font-weight: 700;
+  font-style: normal;
+  src: url('space-mono-latin-700-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Noto Sans SC';
+  font-weight: 100 900;
+  font-style: normal;
+  src: url('noto-sans-sc-latin-wght-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Noto Serif SC';
+  font-weight: 200 900;
+  font-style: normal;
+  src: url('noto-serif-sc-latin-wght-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Kalam Screen';
+  font-weight: 700;
+  font-style: normal;
+  src: url('../art/kalam.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Waterfall';
+  font-weight: 400;
+  font-style: normal;
+  src: url('../art/waterfall.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Noto Sans SC';
+  font-weight: 100 900;
+  font-style: normal;
+  src: url('noto-sans-sc-cjk.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+2E80-FFFF, U+20000-3FFFF;
+}
+
+@font-face {
+  font-family: 'Noto Serif SC';
+  font-weight: 200 900;
+  font-style: normal;
+  src: url('noto-serif-sc-cjk.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+2E80-FFFF, U+20000-3FFFF;
+}

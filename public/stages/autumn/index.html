@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>暗夜星空乐队 · Don't Look Back in Anger · 文化节舞台回放</title>
+<link rel="preload" as="font" type="font/woff2" href="../../fonts/playfair-display-latin-wght-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="../../fonts/playfair-display-latin-wght-italic.woff2" crossorigin>
+<link rel="stylesheet" href="../../fonts/stage.css">
+<style>
+/* ============================================================
+   基础
+   ============================================================ */
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#0d0b09}
+body{
+  font-family:"Playfair Display","Noto Serif SC",Georgia,"Songti SC","STSong",serif;
+  -webkit-font-smoothing:antialiased;
+  user-select:none;
+}
+#stage{position:fixed;inset:0;overflow:hidden;background:#F2E7D5}
+
+/* ============================================================
+   背景：以内置秋日拼贴为底，CONFIG.backgroundImage 有值时替换
+   ============================================================ */
+#bg{position:absolute;inset:0;background-size:cover;background-position:center}
+#bg.custom{background-image:var(--bgimg)}
+
+#paper{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(120% 90% at 12% 8%,  rgba(255,255,255,.70), transparent 55%),
+    radial-gradient(100% 80% at 88% 92%, rgba(206,166,116,.32), transparent 62%),
+    radial-gradient(90% 70% at 70% 12%,  rgba(255,238,210,.60), transparent 60%),
+    radial-gradient(130% 110% at 50% 50%,#F8EFDE 0%, #F0E3CB 52%, #E4D3B6 100%);
+}
+#grain{
+  position:absolute;inset:0;pointer-events:none;opacity:.55;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='260' height='260' filter='url(%23n)' opacity='0.28'/></svg>");
+}
+#vignette{
+  position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 100% at 50% 50%, transparent 55%, rgba(120,88,52,.16) 100%);
+}
+#decor{position:absolute;inset:0;pointer-events:none}
+#decor>*{position:absolute}
+
+/* 每一页的色调氛围（低透明度叠加，随页面缓慢切换） */
+#wash{
+  position:absolute;inset:0;z-index:1;pointer-events:none;
+  opacity:0;mix-blend-mode:soft-light;
+  transition:opacity .5s ease;
+}
+
+/* 旧报纸剪报（用内置背景时才出现） */
+.news{
+  background:#EFE6D4;
+  padding:.7vw .9vw;
+  box-shadow:0 .15vw .6vw rgba(120,90,50,.18);
+  font-family:Georgia,"Times New Roman",serif;
+  color:#7A6B55;
+  overflow:hidden;
+  opacity:.92;
+}
+.news-head{font-size:1.3vw;font-weight:700;letter-spacing:.02em;color:#5C4A34;
+  border-bottom:1px solid rgba(92,74,52,.3);padding-bottom:.28vw;margin-bottom:.28vw;line-height:1}
+.news-sub{font-size:.6vw;letter-spacing:.2em;color:#93826A;margin-bottom:.5vw;line-height:1}
+.news-body{background:repeating-linear-gradient(180deg,rgba(110,96,76,.55) 0 1px,transparent 1px .52vw)}
+
+/* 橙子 */
+.orange{
+  aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 33% 27%,#FFD98F,#F6A73C 45%,#DE7E1B 80%,#B85F10 100%);
+  box-shadow:inset -.5vw -.7vw 1.4vw rgba(140,70,10,.30),
+             0 .5vw 1.2vw rgba(120,80,30,.16);
+}
+.orange.leafy::before{
+  content:'';position:absolute;top:-8%;left:52%;width:42%;height:22%;
+  background:linear-gradient(120deg,#6E9A57,#3E6B33);
+  border-radius:100% 0 100% 0;
+  transform:rotate(-20deg);
+}
+/* 橙子切片 */
+.half{
+  aspect-ratio:1;border-radius:50%;
+  background:
+    repeating-conic-gradient(from 0deg,rgba(255,255,255,.62) 0deg .9deg,transparent .9deg 45deg),
+    radial-gradient(circle at 50% 50%,#FFF4DA 0 8%,#FFC46A 12%,#FFB246 62%,#F19A2A 100%);
+  box-shadow:
+    inset 0 0 0 .42vw #F3A032,
+    inset 0 0 0 .66vw #FFF1D6,
+    0 .35vw .9vw rgba(120,80,30,.20);
+}
+/* 枫叶 */
+.leaf{display:block;filter:drop-shadow(0 .3vw .6vw rgba(120,70,20,.18))}
+/* 纸胶带 */
+.tape{
+  height:1.9vw;
+  background:rgba(226,208,175,.9);
+  box-shadow:0 .1vw .35vw rgba(120,90,50,.16);
+  border-left:2px dashed rgba(255,255,255,.5);
+  border-right:2px dashed rgba(255,255,255,.5);
+}
+
+/* ============================================================
+   漂浮点缀
+   ============================================================ */
+#floaters{position:absolute;inset:0;pointer-events:none;z-index:2}
+.floater{position:absolute;will-change:transform}
+@keyframes drift{
+  0%,100%{transform:translate3d(0,0,0) rotate(var(--r))}
+  50%{transform:translate3d(var(--dx),var(--dy),0) rotate(calc(var(--r) + 9deg))}
+}
+@keyframes dustDrift{
+  0%,100%{transform:translate3d(0,0,0) scale(1);opacity:.16}
+  50%{transform:translate3d(var(--dx),var(--dy),0) scale(1.25);opacity:.42}
+}
+.dust{border-radius:50%;background:radial-gradient(circle,rgba(255,238,205,.95),rgba(255,225,175,0) 70%)}
+
+/* ============================================================
+   歌词层
+   ============================================================ */
+#lyrics{
+  position:absolute;inset:0;z-index:3;pointer-events:none;
+  transition:opacity .22s ease,filter .22s ease,transform .22s ease;
+  will-change:opacity,filter,transform;
+}
+#lyrics.leaving{opacity:0;filter:blur(7px);transform:scale(.992)}
+
+.lyric-box{position:absolute;width:max-content;max-width:86vw;will-change:transform,opacity}
+.lyric-box.card{
+  background:linear-gradient(160deg,rgba(252,245,232,.95),rgba(243,229,205,.92));
+  padding:2.4vw 3.2vw;border-radius:6px;
+  box-shadow:0 14px 46px rgba(120,90,50,.20),
+             inset 0 0 0 1px rgba(140,110,70,.16);
+}
+.line{display:block;white-space:nowrap}
+.w{display:inline-block;white-space:nowrap}
+.ch{display:inline-block}
+
+/* ---------- 文本质感 ---------- */
+.line.grad{
+  background-image:linear-gradient(104deg,var(--g1,#D98E32),var(--g2,#A8452B));
+  -webkit-background-clip:text;background-clip:text;
+  color:transparent!important;
+  -webkit-text-fill-color:transparent;
+}
+.line.outline{
+  color:transparent!important;
+  -webkit-text-fill-color:transparent;
+  -webkit-text-stroke:var(--ow,1.6px) var(--oc,#C99A2E);
+}
+
+/* ---------- 入场动画 ---------- */
+@keyframes charIn{from{opacity:0}to{opacity:1}}
+@keyframes charRise{
+  from{opacity:0;transform:translateY(.55em) rotate(4deg)}
+  to{opacity:1;transform:translateY(0) rotate(0)}
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:scale(1)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-38px)}to{opacity:1;transform:none}}
+@keyframes blurIn{
+  from{opacity:0;filter:blur(18px);transform:scale(1.05)}
+  to{opacity:1;filter:blur(0);transform:scale(1)}
+}
+@keyframes dropIn{
+  0%{opacity:0;transform:translateY(-15vh) rotate(-6deg) scale(.9)}
+  58%{opacity:1;transform:translateY(1.2vh) rotate(.5deg) scale(1.012)}
+  100%{opacity:1;transform:translateY(0) rotate(0) scale(1)}
+}
+@keyframes slamIn{
+  0%{opacity:0;transform:scale(2.15) rotate(-8deg);filter:blur(10px)}
+  48%{opacity:1;transform:scale(.962) rotate(1deg);filter:blur(0)}
+  72%{transform:scale(1.016) rotate(-.4deg)}
+  100%{transform:scale(1) rotate(0)}
+}
+@keyframes inkIn{
+  0%{opacity:0;letter-spacing:.40em;filter:blur(10px)}
+  100%{opacity:1;letter-spacing:var(--ls,.01em);filter:blur(0)}
+}
+@keyframes unfoldIn{
+  from{clip-path:inset(0 100% 0 0);opacity:.25;transform:skewX(-8deg)}
+  to{clip-path:inset(0 0 0 0);opacity:1;transform:skewX(0)}
+}
+@keyframes popWord{
+  0%{opacity:0;transform:scale(.42) translateY(16px)}
+  62%{opacity:1;transform:scale(1.11) translateY(0)}
+  100%{opacity:1;transform:scale(1)}
+}
+@keyframes karaokeFill{to{color:var(--hl,#D98E32)}}
+@keyframes drawLine{to{stroke-dashoffset:0}}
+
+/* ---------- 每页的小装饰 ---------- */
+.deco{position:absolute;pointer-events:none;overflow:visible}
+.deco.tape{
+  left:-4%;right:-4%;top:50%;
+  transform:translateY(-50%) rotate(var(--rot,-1.4deg));
+  background:repeating-linear-gradient(90deg,rgba(226,208,175,.88) 0 14px,rgba(233,217,187,.88) 14px 28px);
+  border-left:4px dashed rgba(255,255,255,.55);
+  border-right:4px dashed rgba(255,255,255,.55);
+  box-shadow:0 6px 16px rgba(120,90,50,.10);
+  opacity:.9;
+}
+.deco.underline{left:-1%;width:102%;display:block}
+.deco.circle{left:-6%;top:-26%;width:112%;height:152%;display:block}
+.deco.leafpos{display:block}
+
+/* 名单 / 致谢网格：自动换行、每行居中 */
+.names-heading{text-align:center;margin-bottom:.7em}
+.name-grid{
+  display:flex;flex-wrap:wrap;justify-content:center;
+  gap:.55em .8em;width:min(86vw,46em);margin-top:.3em;
+}
+.name-cell{
+  flex:0 0 auto;width:5.5em;text-align:center;
+  white-space:nowrap;line-height:1.45;
+}
+
+/* ============================================================
+   侧屏暖场：全黑 + 白字 + 单词级震撼入场
+   ============================================================ */
+#stage.is-black{background:#000}
+#bg,#grain,#vignette,#floaters{transition:opacity .55s ease}
+#stage.is-black #bg,
+#stage.is-black #grain,
+#stage.is-black #vignette,
+#stage.is-black #floaters{opacity:0}
+#stage.is-black #wash{opacity:0!important}
+
+.warm-line{text-align:center}
+.warm-line .w{position:relative;will-change:transform,filter}
+.warm-line .w{text-shadow:inherit}
+
+@keyframes wordSlam{
+  0%{opacity:0;transform:scale(2.6) translateY(-.28em) rotate(var(--wr,0deg));filter:blur(18px)}
+  52%{opacity:1;transform:scale(.93) translateY(0) rotate(0);filter:blur(0)}
+  74%{transform:scale(1.04)}
+  100%{opacity:1;transform:scale(1);filter:blur(0)}
+}
+@keyframes wordScatter{
+  0%{opacity:0;transform:translate(var(--wx,0px),var(--wy,0px)) rotate(var(--wr,0deg)) scale(.55);filter:blur(12px)}
+  62%{opacity:1;filter:blur(0)}
+  100%{opacity:1;transform:translate(0,0) rotate(0) scale(1);filter:blur(0)}
+}
+
+/* ---------- 结尾「缓慢消散」 ---------- */
+.lyric-box.dissolving{
+  opacity:0;filter:blur(20px);
+  transition:opacity var(--dissolveDur,2800ms) ease-in, filter var(--dissolveDur,2800ms) ease-in;
+}
+.lyric-box.dissolving .line{
+  letter-spacing:.30em!important;
+  transition:letter-spacing var(--dissolveDur,2800ms) ease-in;
+}
+
+
+.line {width:max-content;margin-inline:auto}
+.line.fold {width:auto;white-space:normal;text-wrap:balance}
+@media (max-width:1023px), (max-height:599px) {
+  .name-cell {width:auto}
+}
+.name-cell:last-child {width:100%;margin-top:.4em;white-space:normal;text-wrap:balance}
+.name-grid {width:min(86vw, 46em);line-height:1.4}
+#stage.is-black #floaters * {animation-play-state:paused}
+@media (max-height:480px) {
+  .name-grid {gap:.22em .72em}
+  .names-heading {margin-bottom:.35em}
+}
+</style>
+<link rel="stylesheet" href="../replay.css">
+</head>
+<body>
+
+<div id="stage">
+  <div id="bg">
+    <div id="paper"></div>
+    <div id="decor"></div>
+    <div id="grain"></div>
+    <div id="vignette"></div>
+  </div>
+  <div id="wash"></div>
+  <div id="floaters"></div>
+  <main id="lyrics" aria-label="Don't Look Back in Anger 歌词"></main>
+</div>
+
+<script src="../replay.js"></script>
+<script>
+/* 保留现场侧屏的全部 59 页。网页中的翻页和淡出由 replay.js 统一控制。 */
+const CONFIG = {
+  backgroundImage: "../../art/autumn.jpg",
+  floatingDecor: true,
+  sizeScale: 1,
+  maxWidthVW: .86,
+  slides: [
+    /* ================= 暖场（仅侧屏，全黑 + 白字） ================= */
+    {
+      theme: "black",
+      lines: [
+        { text: "Hi!", size: 150, color: "#FFFFFF", weight: 900, upper: true,
+          letterSpacing: .02, anim: "wordSlam", dur: 720,
+          shadow: "0 0 30px rgba(255,255,255,.62), 0 0 120px rgba(190,210,255,.42)" },
+        { text: "We're Lightsdark", size: 118, color: "#FFFFFF", weight: 700, upper: true,
+          anim: "wordScatter", delay: 420, dur: 820,
+          shadow: "0 0 26px rgba(255,255,255,.50), 0 0 100px rgba(190,210,255,.32)" }
+      ],
+      rotate: 0, lineGap: .08
+    },
+
+    {
+      theme: "black",
+      lines: [
+        { text: "The song we're going to perform", size: 52, color: "#FFFFFF", weight: 400,
+          upper: true, letterSpacing: .16, anim: "wordSlam", dur: 700,
+          shadow: "0 0 22px rgba(255,255,255,.45)" },
+        { text: "Don't Look Back in Anger", size: 116, color: "#FFFFFF", weight: 700,
+          anim: "wordSlam", delay: 560, dur: 840,
+          shadow: "0 0 30px rgba(255,255,255,.62), 0 0 120px rgba(190,210,255,.42)" }
+      ],
+      rotate: 0, lineGap: .22
+    },
+
+    {
+      theme: "black",
+      lines: [
+        { text: "Maybe you've never heard this song", size: 62, color: "#FFFFFF", weight: 400,
+          upper: true, letterSpacing: .1, anim: "wordScatter", dur: 760,
+          shadow: "0 0 22px rgba(255,255,255,.45)" },
+        { text: "Sing it with us before we finish", size: 84, color: "#FFFFFF", weight: 700,
+          anim: "wordSlam", delay: 620, dur: 820,
+          shadow: "0 0 28px rgba(255,255,255,.55)" }
+      ],
+      rotate: 0, lineGap: .18
+    },
+
+    {
+      theme: "black",
+      lines: [
+        { text: "Your voice", size: 142, color: "#FFFFFF", weight: 900,
+          anim: "wordSlam", dur: 740,
+          shadow: "0 0 34px rgba(255,255,255,.62), 0 0 130px rgba(190,210,255,.42)" },
+        { text: "is the best support we could ask for", size: 50, color: "#FFFFFF", weight: 400,
+          upper: true, letterSpacing: .1, anim: "wordScatter", delay: 500, dur: 800,
+          shadow: "0 0 20px rgba(255,255,255,.40)" }
+      ],
+      rotate: 0, lineGap: .26
+    },
+
+    {
+      theme: "black",
+      lines: [
+        { text: "Now", size: 150, color: "#FFFFFF", weight: 900, upper: true,
+          style: "outline", outlineW: 2.2, anim: "wordSlam", dur: 700 },
+        { text: "enjoy our show", size: 120, color: "#FFFFFF", weight: 700, upper: true,
+          anim: "wordScatter", delay: 480, dur: 820,
+          shadow: "0 0 30px rgba(255,255,255,.62), 0 0 120px rgba(190,210,255,.42)" }
+      ],
+      rotate: 0, lineGap: .1
+    },
+
+    /* ================= 正片：以下与主屏 ds.html 完全一致 ================= */
+
+
+    /* ================= 开场 ================= */
+    {
+      lines: [
+        { text: "暗夜星空乐队", size: 30, color: "#9C7C52", weight: 400,
+          letterSpacing: .6, anim: "fade", delay: 200 },
+        { text: "Don't Look Back in Anger", size: 100, color: "#2F4F3E", weight: 700,
+          anim: "unfold", delay: 700, dur: 1200 },
+        { text: "O A S I S　·　L I V E", size: 25, color: "#C99A2E", weight: 500,
+          letterSpacing: .35, anim: "typewriter", delay: 1700, charDelay: 60 }
+      ],
+      rotate: -1.1, lineGap: .22,
+      wash: "rgba(217,142,50,.22)"
+    },
+
+    /* ================= 第一段主歌 ================= */
+    {
+      lines: [
+        { text: "Slip inside the eye", size: 104, color: "#2F4F3E", weight: 600,
+          anim: "typewriter", charDelay: 34 },
+        { text: "of your mind", size: 80, color: "#3E5C48", weight: 500,
+          anim: "fade", delay: 520 }
+      ],
+      rotate: -1.2, lineGap: .14, wash: "rgba(47,79,62,.20)"
+    },
+
+    {
+      lines: [
+        { text: "Don't you know", size: 108, color: "#3E5C48", weight: 500,
+          anim: "typewriter", charDelay: 40 },
+        { text: "you might find", size: 84, color: "#5C3A2E", weight: 500,
+          anim: "fade", delay: 460 }
+      ],
+      rotate: 1.3, lineGap: .16, wash: "rgba(47,79,62,.18)"
+    },
+
+    { text: "A better place to play",
+      size: 118, color: "#D98E32", weight: 700,
+      style: "gradient", grad: ["#E9A63C", "#B4552B"],
+      anim: "scale", dur: 1000, rotate: -1.2,
+      deco: { type: "underline", color: "#A8452B" },
+      wash: "rgba(217,142,50,.30)" },
+
+    {
+      lines: [
+        { text: "You said", size: 104, color: "#2F4F3E", weight: 600, anim: "fade" },
+        { text: "that you'd never been", size: 80, color: "#5C3A2E", weight: 500,
+          anim: "typewriter", delay: 420, charDelay: 28 }
+      ],
+      rotate: .9, lineGap: .16, wash: "rgba(92,58,46,.16)"
+    },
+
+    {
+      lines: [
+        { text: "But all the things", size: 98, color: "#2F4F3E", weight: 500,
+          anim: "typewriter", charDelay: 30 },
+        { text: "that you've seen", size: 86, color: "#3E5C48", weight: 500,
+          anim: "fade", delay: 520 }
+      ],
+      rotate: -.8, lineGap: .14, wash: "rgba(47,79,62,.20)"
+    },
+
+    { text: "Slowly fade away",
+      size: 116, color: "#C99A2E", weight: 500, italic: true,
+      style: "outline", outlineW: 1.6,
+      anim: "blur", rotate: 1.6,
+      wash: "rgba(201,154,46,.18)" },
+
+    {
+      lines: [
+        { text: "So I start a revolution", size: 88, color: "#2F4F3E", weight: 600,
+          anim: "typewriter", charDelay: 30 },
+        { text: "from my bed", size: 78, color: "#5C3A2E", weight: 500,
+          anim: "fade", delay: 620 }
+      ],
+      rotate: -.7, lineGap: .16, wash: "rgba(47,79,62,.20)"
+    },
+
+    {
+      lines: [
+        { text: "'Cause you said the brains", size: 80, color: "#3E5C48", weight: 500,
+          anim: "fade" },
+        { text: "I had went to my head", size: 74, color: "#5C3A2E", weight: 500,
+          anim: "typewriter", delay: 420, charDelay: 26 }
+      ],
+      rotate: 1.1, lineGap: .16, wash: "rgba(47,79,62,.18)"
+    },
+
+    {
+      lines: [
+        { text: "Step outside", size: 106, color: "#D98E32", weight: 700,
+          style: "gradient", grad: ["#E29A38", "#C9742A"],
+          anim: "unfold", dur: 1000 },
+        { text: "summertime's in bloom", size: 80, color: "#2F4F3E", weight: 500,
+          anim: "fade", delay: 560 }
+      ],
+      rotate: -1.4, lineGap: .14, wash: "rgba(217,142,50,.28)"
+    },
+
+    {
+      lines: [
+        { text: "Stand up", size: 112, color: "#5C3A2E", weight: 700,
+          anim: "slam", dur: 820 },
+        { text: "beside the fireplace", size: 78, color: "#3E5C48", weight: 500,
+          anim: "fade", delay: 500 }
+      ],
+      rotate: 1, lineGap: .14, wash: "rgba(92,58,46,.18)"
+    },
+
+    {
+      lines: [
+        { text: "Take that look", size: 98, color: "#2F4F3E", weight: 500,
+          anim: "typewriter", charDelay: 34 },
+        { text: "from off your face", size: 84, color: "#5C3A2E", weight: 500,
+          anim: "fade", delay: 480 }
+      ],
+      rotate: -1.1, lineGap: .14, wash: "rgba(47,79,62,.18)"
+    },
+
+    {
+      lines: [
+        { text: "You ain't ever gonna", size: 86, color: "#A8452B", weight: 700,
+          anim: "fade" },
+        { text: "burn my heart out", size: 108, color: "#A8452B", weight: 800,
+          anim: "slam", delay: 380, dur: 820,
+          stroke: { width: 1.6, color: "#FBF3E4" } }
+      ],
+      rotate: -1.4, lineGap: .12, wash: "rgba(168,69,43,.26)"
+    },
+
+    /* ================= 副歌 ================= */
+    { text: "And so Sally can wait",
+      size: 138, color: "#C99A2E", weight: 700,
+      style: "gradient", grad: ["#E4A83E", "#C9742A"],
+      anim: "slam", dur: 900, rotate: -2,
+      deco: { type: "underline", color: "#8C4B22" },
+      wash: "rgba(217,142,50,.30)" },
+
+    {
+      lines: [
+        { text: "She knows it's too late", size: 86, color: "#2F4F3E", weight: 500,
+          anim: "typewriter", charDelay: 28 },
+        { text: "as we're walking on by", size: 76, color: "#5C3A2E", weight: 500,
+          anim: "fade", delay: 620 }
+      ],
+      rotate: .9, lineGap: .16, wash: "rgba(47,79,62,.18)"
+    },
+
+    { text: "Her soul slides away",
+      size: 108, color: "#5C3A2E", weight: 500, italic: true,
+      anim: "blur", rotate: 1.3, wash: "rgba(92,58,46,.20)" },
+
+    { text: "But don't look back in anger",
+      size: 92, color: "#5C3A2E", weight: 700,
+      anim: "pop", dur: 760, rotate: -1.5,
+      wash: "rgba(168,69,43,.20)" },
+
+    { text: "I heard you say",
+      size: 132, color: "#C99A2E", weight: 700, italic: true,
+      anim: "scale", dur: 1000, rotate: -1.2,
+      deco: { type: "circle", color: "#B4552B", rotate: -4 },
+      wash: "rgba(201,154,46,.24)" },
+
+    /* ================= 第二段主歌 ================= */
+    {
+      lines: [
+        { text: "Take me to the place", size: 92, color: "#2F4F3E", weight: 500,
+          anim: "typewriter", charDelay: 30 },
+        { text: "where you go", size: 82, color: "#3E5C48", weight: 500,
+          anim: "fade", delay: 520 }
+      ],
+      rotate: -.8, lineGap: .16, wash: "rgba(47,79,62,.20)"
+    },
+
+    {
+      lines: [
+        { text: "Where nobody knows", size: 88, color: "#5C3A2E", weight: 500,
+          anim: "fade" },
+        { text: "if it's night or day", size: 78, color: "#3E5C48", weight: 500,
+          anim: "typewriter", delay: 480, charDelay: 26 }
+      ],
+      rotate: 1.2, lineGap: .16, wash: "rgba(92,58,46,.18)"
+    },
+
+    {
+      lines: [
+        { text: "Please don't put your life", size: 80, color: "#3E5C48", weight: 500,
+          anim: "typewriter", charDelay: 28 },
+        { text: "in the hands", size: 94, color: "#2F4F3E", weight: 600,
+          anim: "fade", delay: 620 }
+      ],
+      rotate: -.9, lineGap: .14, wash: "rgba(47,79,62,.18)"
+    },
+
+    { text: "Of a rock 'n' roll band",
+      size: 112, color: "#D98E32", weight: 700,
+      style: "gradient", grad: ["#E9A63C", "#B4552B"],
+      anim: "drop", dur: 950, rotate: 2,
+      wash: "rgba(217,142,50,.28)" },
+
+    { text: "Who'll throw it all away",
+      size: 100, color: "#5C3A2E", weight: 500,
+      anim: "fade", rotate: -1.2,
+      wash: "rgba(92,58,46,.18)" },
+
+    {
+      lines: [
+        { text: "I'm gonna start a revolution", size: 86, color: "#2F4F3E", weight: 600,
+          anim: "drop", dur: 900 },
+        { text: "from my bed", size: 76, color: "#3E5C48", weight: 500,
+          anim: "fade", delay: 620 }
+      ],
+      rotate: .7, lineGap: .16, wash: "rgba(47,79,62,.20)"
+    },
+
+    {
+      lines: [
+        { text: "'Cause you said the brains", size: 78, color: "#3E5C48", weight: 500,
+          anim: "fade" },
+        { text: "I had went to my head", size: 72, color: "#5C3A2E", weight: 500,
+          anim: "typewriter", delay: 420, charDelay: 26 }
+      ],
+      rotate: -1.1, lineGap: .16, wash: "rgba(47,79,62,.18)"
+    },
+
+    {
+      lines: [
+        { text: "Step outside 'cause", size: 88, color: "#D98E32", weight: 700,
+          style: "gradient", grad: ["#E29A38", "#C9742A"],
+          anim: "slam", dur: 840 },
+        { text: "summertime's in bloom", size: 78, color: "#2F4F3E", weight: 500,
+          anim: "fade", delay: 480 }
+      ],
+      rotate: 1.4, lineGap: .14, wash: "rgba(217,142,50,.28)"
+    },
+
+    {
+      lines: [
+        { text: "Stand up", size: 110, color: "#5C3A2E", weight: 700,
+          anim: "drop", dur: 900 },
+        { text: "beside the fireplace", size: 76, color: "#3E5C48", weight: 500,
+          anim: "fade", delay: 540 }
+      ],
+      rotate: -1, lineGap: .14, wash: "rgba(92,58,46,.18)"
+    },
+
+    {
+      lines: [
+        { text: "Take that look", size: 96, color: "#2F4F3E", weight: 500,
+          anim: "typewriter", charDelay: 34 },
+        { text: "from off your face", size: 82, color: "#5C3A2E", weight: 500,
+          anim: "fade", delay: 460 }
+      ],
+      rotate: 1, lineGap: .14, wash: "rgba(47,79,62,.18)"
+    },
+
+    {
+      lines: [
+        { text: "'Cause you ain't ever gonna", size: 80, color: "#A8452B", weight: 700,
+          anim: "fade" },
+        { text: "burn my heart out", size: 102, color: "#A8452B", weight: 800,
+          anim: "slam", delay: 380, dur: 840,
+          stroke: { width: 1.6, color: "#FBF3E4" } }
+      ],
+      rotate: -1.5, lineGap: .12, wash: "rgba(168,69,43,.26)"
+    },
+
+    /* ================= 副歌 2 ================= */
+    { text: "And so Sally can wait",
+      size: 138, color: "#C99A2E", weight: 700,
+      style: "gradient", grad: ["#E4A83E", "#C9742A"],
+      anim: "slam", dur: 900, rotate: 2,
+      deco: { type: "underline", color: "#8C4B22", rotate: 2 },
+      wash: "rgba(217,142,50,.30)" },
+
+    {
+      lines: [
+        { text: "She knows it's too late", size: 84, color: "#2F4F3E", weight: 500,
+          anim: "wave", charDelay: 24 },
+        { text: "as she's walking on by", size: 74, color: "#5C3A2E", weight: 500,
+          anim: "fade", delay: 700 }
+      ],
+      rotate: -1, lineGap: .16, wash: "rgba(47,79,62,.18)"
+    },
+
+    { text: "My soul slides away",
+      size: 106, color: "#5C3A2E", weight: 500, italic: true,
+      anim: "blur", rotate: 1.2, wash: "rgba(92,58,46,.20)" },
+
+    { text: "But don't look back in anger",
+      size: 90, color: "#5C3A2E", weight: 700,
+      anim: "pop", dur: 760, rotate: 1.4,
+      wash: "rgba(168,69,43,.20)" },
+
+    { text: "I heard you say",
+      size: 128, color: "#D98E32", weight: 700, italic: true,
+      anim: "scale", dur: 1000, rotate: 1.2,
+      deco: { type: "circle", color: "#8C4B22", rotate: 3 },
+      wash: "rgba(217,142,50,.24)" },
+
+    /* ================= 副歌 3 ================= */
+    { text: "So Sally can wait",
+      size: 132, color: "#D98E32", weight: 700,
+      style: "gradient", grad: ["#E9A63C", "#B4552B"],
+      anim: "drop", dur: 950, rotate: -1.8,
+      wash: "rgba(217,142,50,.30)" },
+
+    {
+      lines: [
+        { text: "She knows it's too late", size: 82, color: "#2F4F3E", weight: 500,
+          anim: "wave", charDelay: 23 },
+        { text: "as we're walking on by", size: 72, color: "#5C3A2E", weight: 500,
+          anim: "fade", delay: 680 }
+      ],
+      rotate: 1, lineGap: .16, wash: "rgba(47,79,62,.18)"
+    },
+
+    { text: "Her soul slides away",
+      size: 104, color: "#5C3A2E", weight: 500, italic: true,
+      anim: "blur", rotate: -1.2, wash: "rgba(92,58,46,.20)" },
+
+    { text: "But don't look back in anger",
+      size: 88, color: "#5C3A2E", weight: 700,
+      anim: "pop", dur: 720, rotate: -1.3,
+      wash: "rgba(168,69,43,.20)" },
+
+    { text: "I heard you say",
+      size: 124, color: "#C99A2E", weight: 700, italic: true,
+      anim: "scale", dur: 950, rotate: -1.1,
+      deco: { type: "circle", color: "#A8452B", rotate: -3 },
+      wash: "rgba(201,154,46,.24)" },
+
+    /* ================= 尾段 ================= */
+    { text: "So Sally can wait",
+      size: 130, color: "#C99A2E", weight: 700,
+      style: "gradient", grad: ["#E4A83E", "#C9742A"],
+      anim: "slam", dur: 900, rotate: 1.6,
+      wash: "rgba(217,142,50,.30)" },
+
+    {
+      lines: [
+        { text: "She knows it's too late", size: 80, color: "#2F4F3E", weight: 500,
+          anim: "wave", charDelay: 22 },
+        { text: "as she's walking on by", size: 70, color: "#5C3A2E", weight: 500,
+          anim: "fade", delay: 660 }
+      ],
+      rotate: -.9, lineGap: .16, wash: "rgba(47,79,62,.18)"
+    },
+
+    { text: "My soul slides away",
+      size: 100, color: "#5C3A2E", weight: 500, italic: true,
+      anim: "blur", rotate: 1.1, wash: "rgba(92,58,46,.20)" },
+
+    {
+      lines: [
+        { text: "But don't look back in anger", size: 96, color: "#2E4057", weight: 800,
+          anim: "slam", dur: 900,
+          stroke: { width: 1.6, color: "#F6D9E0" },
+          stroke2: { width: 4, color: "#E7A8BC" } },
+        { text: "don't look back in anger", size: 84, color: "#2E4057", weight: 800,
+          anim: "slam", delay: 420, dur: 900,
+          stroke: { width: 1.6, color: "#F6D9E0" },
+          stroke2: { width: 4, color: "#E7A8BC" } }
+      ],
+      rotate: -1.6, lineGap: .12, wash: "rgba(46,64,87,.24)"
+    },
+
+    { text: "I heard you say",
+      size: 130, color: "#5C3A2E", weight: 700, italic: true,
+      anim: "pop", dur: 800, rotate: -1.2,
+      highlight: { duration: 3000, color: "#D98E32" },
+      wash: "rgba(217,142,50,.24)" },
+
+    /* ================= 乐队名单：一人一页 ================= */
+    {
+      lines: [
+        { text: "暗夜星空乐队", size: 46, color: "#2F4F3E", weight: 700,
+          letterSpacing: .2, anim: "fade", delay: 200 },
+        { text: "O A S I S　·　L I V E", size: 24, color: "#9C7C52", weight: 500,
+          letterSpacing: .45, anim: "typewriter", delay: 700, charDelay: 50 }
+      ],
+      rotate: -1, lineGap: .38, wash: "rgba(201,154,46,.16)"
+    },
+
+    {
+      lines: [
+        { text: "主唱 / 原声吉他", size: 30, color: "#9C7C52", weight: 400,
+          letterSpacing: .3, anim: "fade", delay: 200 },
+        { text: "陆彦铭", size: 108, color: "#2F4F3E", weight: 700,
+          anim: "scale", delay: 600, dur: 980 }
+      ],
+      rotate: -1.2, lineGap: .34,
+      deco: { type: "underline", color: "#B4552B" },
+      wash: "rgba(201,154,46,.14)"
+    },
+
+    {
+      lines: [
+        { text: "节奏吉他", size: 30, color: "#9C7C52", weight: 400,
+          letterSpacing: .3, anim: "fade", delay: 200 },
+        { text: "朱渊睿", size: 108, color: "#5C3A2E", weight: 700,
+          anim: "scale", delay: 600, dur: 980 }
+      ],
+      rotate: 1.2, lineGap: .34,
+      deco: { type: "underline", color: "#C99A2E" },
+      wash: "rgba(201,154,46,.14)"
+    },
+
+    {
+      lines: [
+        { text: "主音吉他", size: 30, color: "#9C7C52", weight: 400,
+          letterSpacing: .3, anim: "fade", delay: 200 },
+        { text: "殷正彤", size: 108, color: "#2F4F3E", weight: 700,
+          anim: "scale", delay: 600, dur: 980 }
+      ],
+      rotate: -1, lineGap: .34,
+      deco: { type: "underline", color: "#B4552B" },
+      wash: "rgba(201,154,46,.14)"
+    },
+
+    {
+      lines: [
+        { text: "贝斯", size: 30, color: "#9C7C52", weight: 400,
+          letterSpacing: .3, anim: "fade", delay: 200 },
+        { text: "温哲萱", size: 108, color: "#A8452B", weight: 700,
+          anim: "scale", delay: 600, dur: 980 }
+      ],
+      rotate: 1.1, lineGap: .34,
+      deco: { type: "underline", color: "#C9742A" },
+      wash: "rgba(201,154,46,.14)"
+    },
+
+    {
+      lines: [
+        { text: "键盘", size: 30, color: "#9C7C52", weight: 400,
+          letterSpacing: .3, anim: "fade", delay: 200 },
+        { text: "乔熙城", size: 108, color: "#3E5C48", weight: 700,
+          anim: "scale", delay: 600, dur: 980 }
+      ],
+      rotate: -.9, lineGap: .34,
+      deco: { type: "underline", color: "#C99A2E" },
+      wash: "rgba(201,154,46,.14)"
+    },
+
+    {
+      lines: [
+        { text: "鼓手", size: 30, color: "#9C7C52", weight: 400,
+          letterSpacing: .3, anim: "fade", delay: 200 },
+        { text: "何洋", size: 108, color: "#2F4F3E", weight: 700,
+          anim: "scale", delay: 600, dur: 980 }
+      ],
+      rotate: 1.3, lineGap: .34,
+      deco: { type: "underline", color: "#B4552B" },
+      wash: "rgba(201,154,46,.14)"
+    },
+
+    {
+      lines: [
+        { text: "背景", size: 30, color: "#9C7C52", weight: 400,
+          letterSpacing: .3, anim: "fade", delay: 200 },
+        { text: "宋子恒", size: 108, color: "#5C3A2E", weight: 700,
+          anim: "scale", delay: 600, dur: 980 }
+      ],
+      rotate: -1.1, lineGap: .34,
+      deco: { type: "underline", color: "#C99A2E" },
+      wash: "rgba(201,154,46,.14)"
+    },
+
+    { text: "At least not today",
+      size: 112, color: "#C99A2E", weight: 500, italic: true,
+      anim: "fade", rotate: -1,
+      highlight: { duration: 5200, color: "#D98E32" },
+      exit: "dissolve", exitAt: 5000, exitDur: 2800,
+      wash: "rgba(201,154,46,.22)" },
+
+    /* ================= 特别感谢：所有人放一页 ================= */
+    {
+      heading: "特别感谢",
+      headingSize: 28,
+      nameSize: 30,
+      names: [
+        "陈彦卿", "陈乐阳", "梁辛灏", "吴雨桐", "高稷", "赖俊霖",
+        "唐文葎", "霍雨阳", "张轶维", "张靖萱", "陆暄妍", "孟士翔",
+        "王紫妃", "卞瑾文", "陈伽林", "杨尊祺", "DIR",
+        "梁西北老师", "季尧吉老师", "李梦缘老师", "王敏宁老师", "吕敏老师",
+        "訾化玥老师", "周敏老师", "吴艳老师", "褚矗老师", "徐勇老师",
+        "吴子昊老师", "吉莉老师", "赵毅老师", "濮晓粹老师",
+        "以及所有为此节目付出心血的老师和工作人员"
+      ],
+      rotate: -.8,
+      wash: "rgba(201,154,46,.16)"
+    }
+  ]
+};
+
+/* ============================================================
+   ██  以下为引擎代码，一般不需要改动
+   ============================================================ */
+
+const FONT_STACKS = {
+  serif: '"Playfair Display","Noto Serif SC",Georgia,"Songti SC","STSong",serif',
+  song:  '"Noto Serif SC","Songti SC","STSong","SimSun",serif',
+  sans:  '"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif'
+};
+
+const DEFAULTS = {
+  size: 100, color: '#2F4F3E', weight: 600, italic: false,
+  font: 'serif', letterSpacing: 0.01, lineHeight: 1.26, lineGap: 0.10,
+  rotate: 0, align: 'center', vAlign: 'middle', offsetX: 0, offsetY: 0,
+  anim: 'fade', dur: 900, delay: 0, charDelay: 32,
+  shadow: 'glow', stroke: null, stroke2: null, highlight: null,
+  style: 'solid', grad: null, outlineW: 1.6, deco: null, wash: null, card: false
+};
+
+const layer      = document.getElementById('lyrics');
+const washEl     = document.getElementById('wash');
+
+let activeLines = [];
+let activeBox = null;
+/* ---------- 工具 ---------- */
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+
+function normalizeSlide(raw){
+  const s = Object.assign({}, DEFAULTS, raw);
+  const rawLines = (raw.lines && raw.lines.length)
+    ? raw.lines
+    : String(raw.text || '').split('\n');
+  s.lines = rawLines.map(l => (typeof l === 'string' ? { text: l } : l));
+  return s;
+}
+
+/* ---------- 文字阴影 / 描边 ---------- */
+function applyEffects(el, cfg){
+  const shadows = [];
+
+  if (cfg.shadow === 'glow'){
+    shadows.push('0 0 26px rgba(255,255,255,.92)');
+    shadows.push('0 2px 6px rgba(92,58,46,.10)');
+  } else if (cfg.shadow === 'soft'){
+    shadows.push('0 5px 18px rgba(92,58,46,.30)');
+  } else if (typeof cfg.shadow === 'string' && cfg.shadow !== 'none'){
+    shadows.push(cfg.shadow);
+  }
+
+  /* 第二层（外层）描边，用来做「深蓝 + 粉」这种双层效果 */
+  if (cfg.stroke2){
+    const w2 = (cfg.stroke2.width != null) ? cfg.stroke2.width : 4;
+    const c2 = cfg.stroke2.color || '#E7A8BC';
+    for (let a = 0; a < 360; a += 20){
+      const rad = a * Math.PI / 180;
+      shadows.push(`${(Math.cos(rad) * w2).toFixed(2)}px ${(Math.sin(rad) * w2).toFixed(2)}px 0 ${c2}`);
+    }
+  }
+
+  if (cfg.stroke){
+    const w = (cfg.stroke.width != null) ? cfg.stroke.width : 2;
+    const c = cfg.stroke.color || '#FBF3E4';
+    for (let a = 0; a < 360; a += 30){
+      const rad = a * Math.PI / 180;
+      shadows.push(`${(Math.cos(rad) * w).toFixed(2)}px ${(Math.sin(rad) * w).toFixed(2)}px 0 ${c}`);
+    }
+  }
+
+  el.style.textShadow = shadows.length ? shadows.join(',') : 'none';
+}
+
+/* ---------- 文字质感：实心 / 渐变 / 空心 ---------- */
+function applyTextStyle(el, L){
+  if (L.style === 'gradient' && L.grad && L.grad.length){
+    el.classList.add('grad');
+    el.style.setProperty('--g1', L.grad[0]);
+    el.style.setProperty('--g2', L.grad[1] || L.grad[0]);
+    el.style.color = 'transparent';
+    el.style.textShadow = 'none';
+    return;
+  }
+  if (L.style === 'outline'){
+    el.classList.add('outline');
+    el.style.setProperty('--ow', (L.outlineW || 1.6) + 'px');
+    el.style.setProperty('--oc', L.color || '#C99A2E');
+    el.style.color = 'transparent';
+    el.style.textShadow = 'none';
+    return;
+  }
+  el.style.color = L.color;
+  applyEffects(el, L);
+}
+
+/* 把一行拆成 <span class="w"><span class="ch">…</span></span> */
+function splitIntoWords(el, text){
+  const words = [], chars = [];
+  text.split(/(\s+)/).forEach(part => {
+    if (!part) return;
+    if (/^\s+$/.test(part)){
+      el.appendChild(document.createTextNode(part));
+      return;
+    }
+    const w = document.createElement('span');
+    w.className = 'w';
+    Array.from(part).forEach(ch => {
+      const c = document.createElement('span');
+      c.className = 'ch';
+      c.textContent = ch;
+      w.appendChild(c);
+      chars.push(c);
+    });
+    el.appendChild(w);
+    words.push(w);
+  });
+  return { words, chars };
+}
+
+/* ---------- 单行动画 ---------- */
+const EASE = {
+  fade:   'cubic-bezier(.22,.9,.28,1)',
+  scale:  'cubic-bezier(.18,1.08,.3,1)',
+  slide:  'cubic-bezier(.22,.9,.28,1)',
+  blur:   'cubic-bezier(.2,.85,.25,1)',
+  drop:   'cubic-bezier(.2,1.15,.35,1)',
+  slam:   'cubic-bezier(.16,1.25,.3,1)',
+  ink:    'cubic-bezier(.2,.9,.2,1)',
+  unfold: 'cubic-bezier(.25,.9,.2,1)'
+};
+const WHOLE = {
+  fade:'fadeUp', scale:'scaleIn', slide:'slideIn', blur:'blurIn',
+  drop:'dropIn', slam:'slamIn', ink:'inkIn', unfold:'unfoldIn'
+};
+
+function buildLine(el, cfg){
+  const text  = cfg.text || '';
+  const mode  = cfg.anim || 'fade';
+  const delay = cfg.delay || 0;
+  const dur   = cfg.dur   || 900;
+
+  /* 卡拉OK 逐字变色 */
+  if (cfg.highlight){
+    const hl = Object.assign(
+      { duration: 4000, color: '#D98E32' },
+      cfg.highlight === true ? {} : cfg.highlight
+    );
+    const { chars } = splitIntoWords(el, text);
+    el.style.setProperty('--hl', hl.color);
+
+    if (mode !== 'none'){
+      el.style.animation = `fadeUp ${dur}ms ${EASE.fade} ${delay}ms both`;
+    }
+    const n = chars.length;
+    const step = n > 1 ? hl.duration / (n - 1) : 0;
+    const start = delay + dur * 0.3;
+    chars.forEach((c, i) => {
+      c.style.animation = `karaokeFill ${Math.max(step * 1.6, 140)}ms linear ${start + i * step}ms both`;
+    });
+    return;
+  }
+
+  /* 整行动画（渐变 / 空心字只用这类，避免变形导致背景裁切错位） */
+  if (WHOLE[mode]){
+    el.textContent = text;
+    el.style.setProperty('--ls', (cfg.letterSpacing != null ? cfg.letterSpacing : 0.01) + 'em');
+    el.style.animation = `${WHOLE[mode]} ${dur}ms ${EASE[mode]} ${delay}ms both`;
+    return;
+  }
+
+  if (mode === 'none'){
+    el.textContent = text;
+    return;
+  }
+
+  /* 逐字 / 逐词 */
+  const { words, chars } = splitIntoWords(el, text);
+
+  if (mode === 'typewriter'){
+    const cd = cfg.charDelay || 32;
+    chars.forEach((c, i) => {
+      c.style.animation = `charIn 10ms linear ${delay + i * cd}ms both`;
+    });
+  } else if (mode === 'pop'){
+    const step = cfg.wordDelay || Math.min(150, dur / Math.max(words.length, 1));
+    words.forEach((w, i) => {
+      w.style.animation = `popWord ${dur}ms cubic-bezier(.2,1.5,.42,1) ${delay + i * step}ms both`;
+    });
+  } else if (mode === 'wordSlam' || mode === 'wordScatter'){
+    const step = cfg.wordDelay || 130;
+    words.forEach((w, i) => {
+      const rnd = (a, b) => a + Math.random() * (b - a);
+      w.style.setProperty('--wr', rnd(-9, 9).toFixed(1) + 'deg');
+      w.style.setProperty('--wx', (mode === 'wordScatter' ? rnd(-60, 60) : 0).toFixed(0) + 'px');
+      w.style.setProperty('--wy', (mode === 'wordScatter' ? rnd(-45, 45) : 0).toFixed(0) + 'px');
+      w.style.top = rnd(-0.07, 0.07).toFixed(3) + 'em';
+      w.style.animation = (mode === 'wordSlam' ? 'wordSlam' : 'wordScatter') + ' ' + dur + 'ms cubic-bezier(.16,1.05,.3,1) ' + (delay + i * step) + 'ms both';
+    });
+  } else if (mode === 'wave'){
+    const cd = cfg.charDelay || 22;
+    chars.forEach((c, i) => {
+      c.style.animation = `charRise 620ms cubic-bezier(.2,1.2,.3,1) ${delay + i * cd}ms both`;
+    });
+  }
+}
+
+/* ---------- 页面小装饰 ---------- */
+const LEAF_SVG = `<svg viewBox="0 0 100 100" width="100%" height="100%">
+  <path fill="currentColor" d="M50 2 L60 26 L80 16 L74 40 L98 38 L82 54 L96 74 L68 70 L62 96 L50 80 L38 96 L32 70 L4 74 L18 54 L2 38 L26 40 L20 16 L40 26 Z"/>
+  <path d="M50 18 V88 M50 44 L30 33 M50 44 L70 33 M50 60 L33 55 M50 60 L67 55"
+        stroke="rgba(255,255,255,.32)" stroke-width="1.6" fill="none"/>
+</svg>`;
+
+function addDecoBack(box, s){
+  if (!s.deco) return;
+  const d = (typeof s.deco === 'string') ? { type: s.deco } : s.deco;
+  const size = decoSize(s) * clamp(innerWidth/1400,.4,1.2);
+
+  if (d.type === 'tape'){
+    const el = document.createElement('div');
+    el.className = 'deco tape';
+    el.style.height = Math.round(size * (CONFIG.sizeScale || 1) * 1.3) + 'px';
+    el.style.setProperty('--rot', (d.rotate == null ? -1.4 : d.rotate) + 'deg');
+    box.insertBefore(el, box.firstChild);
+  }
+}
+
+/* 装饰尺寸：单行页用本页字号，多行页用最后一行（通常是名字）的字号 */
+function decoSize(s){
+  if (s.lines && s.lines.length) {
+    const last = s.lines[s.lines.length - 1];
+    return (typeof last === 'number' ? s.size : (last && last.size)) || s.size || DEFAULTS.size;
+  }
+  return s.size || DEFAULTS.size;
+}
+
+function addDecoFront(box, s){
+  if (!s.deco) return;
+  const d = (typeof s.deco === 'string') ? { type: s.deco } : s.deco;
+  const size = decoSize(s) * (CONFIG.sizeScale || 1) * clamp(innerWidth/1400,.4,1.2);
+  const color = d.color || '#B4552B';
+
+  if (d.type === 'underline'){
+    const el = document.createElement('div');
+    el.className = 'deco underline';
+    el.style.bottom = -Math.round(size * 0.2) + 'px';
+    el.style.height = Math.max(10, Math.round(size * 0.18)) + 'px';
+    el.innerHTML =
+      `<svg viewBox="0 0 300 24" preserveAspectRatio="none" width="100%" height="100%">
+         <path d="M4 17 C 58 6, 116 21, 172 12 S 264 9, 296 16" fill="none"
+               stroke="${color}" stroke-width="4" stroke-linecap="round"
+               vector-effect="non-scaling-stroke"
+               style="stroke-dasharray:700;stroke-dashoffset:700;animation:drawLine .85s ease .45s forwards"/>
+       </svg>`;
+    box.appendChild(el);
+  }
+
+  if (d.type === 'circle'){
+    const el = document.createElement('div');
+    el.className = 'deco circle';
+    el.innerHTML =
+      `<svg viewBox="0 0 300 100" preserveAspectRatio="none" width="100%" height="100%">
+         <ellipse cx="150" cy="50" rx="146" ry="44" fill="none"
+                  stroke="${color}" stroke-width="3" stroke-linecap="round"
+                  vector-effect="non-scaling-stroke" opacity=".8"
+                  style="stroke-dasharray:700;stroke-dashoffset:700;animation:drawLine 1s ease .5s forwards"/>
+       </svg>`;
+    el.style.transform = `rotate(${d.rotate == null ? 0 : d.rotate}deg)`;
+    box.appendChild(el);
+  }
+
+  if (d.type === 'leaf'){
+    const el = document.createElement('div');
+    el.className = 'deco leafpos';
+    el.style.width = Math.round(size * 0.9) + 'px';
+    el.style.color = color;
+    el.style.right = '-14%';
+    el.style.top = '-30%';
+    el.style.transform = `rotate(${d.rotate == null ? 22 : d.rotate}deg)`;
+    el.innerHTML = LEAF_SVG;
+    box.appendChild(el);
+  }
+}
+
+/* 保留原侧屏的像素字号，用窄屏缩放和折行给回放控件留出空间。 */
+function fitAll(){
+  if (!activeBox) return;
+  const width = innerWidth * CONFIG.maxWidthVW;
+  const height = Math.max(75,Math.min(innerHeight*.76,
+      innerHeight - (innerHeight > 480 ? 160 : 74)));
+  const unit = clamp(Math.min(innerWidth/1024,innerHeight/600),.46,1);
+  const grid = activeBox.querySelector('.name-grid');
+  if (grid) {
+    const heading = activeBox.querySelector('.names-heading');
+    const size = unit === 1 ? 30 : clamp(Math.min(innerWidth*.038,innerHeight*.043),12,30);
+    heading.style.fontSize = clamp(size*1.2,15,28)+'px';
+    grid.style.fontSize = size+'px';
+    for (let step=0; step<5 && activeBox.offsetHeight>height; step++) {
+      grid.style.fontSize = Math.max(10,parseFloat(grid.style.fontSize)*height/activeBox.offsetHeight*.98)+'px';
+    }
+  } else {
+    const cs = getComputedStyle(activeBox);
+    const target = width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+    activeLines.forEach((el,i) => {
+      el.classList.remove('fold');
+      el.style.maxWidth = '';
+      const size = Math.max(13,Number(el.dataset.size)*unit);
+      el.style.fontSize = size+'px';
+      if(el.offsetWidth > target){
+        const fitted = size * target / el.offsetWidth * .985;
+        const minimum = Math.min(19, size);
+        if (fitted < minimum) {
+          el.classList.add('fold');
+          el.style.fontSize = minimum+'px';
+          el.style.maxWidth = target+'px';
+        } else el.style.fontSize = fitted+'px';
+      }
+      if(i) el.style.marginTop = unit === 1 ? (Number(el.dataset.gap)*size)+'px' : el.dataset.gap+'em';
+    });
+  }
+  const ratio = Math.min(1, height / activeBox.offsetHeight, width / activeBox.offsetWidth);
+  activeBox.style.transform = 'translate(-50%,-50%) rotate('+activeBox.dataset.rotation+'deg) scale('+ratio+')';
+}
+
+/* ---------- 色调氛围 ---------- */
+let washTimer = null;
+function applyWash(color){
+  if (washTimer){ clearTimeout(washTimer); washTimer = null; }
+  washEl.style.opacity = 0;
+  if (!color) return;
+  washTimer = setTimeout(() => {
+    washEl.style.background =
+      `radial-gradient(115% 95% at 50% 38%, ${color}, rgba(255,255,255,0) 70%)`;
+    washEl.style.opacity = .9;
+  }, 150);
+}
+
+/* ---------- 名单 / 致谢网格 ---------- */
+function buildNameGrid(box, s){
+  const scale = CONFIG.sizeScale || 1;
+
+  if (s.heading){
+    const h = document.createElement('div');
+    h.className = 'line names-heading';
+    h.textContent = s.heading;
+    const ls = (s.headingSpacing == null ? .4 : s.headingSpacing);
+    h.style.fontSize = Math.round((s.headingSize || 28) * scale) + 'px';
+    h.style.color = s.headingColor || '#9C7C52';
+    h.style.fontWeight = 400;
+    h.style.letterSpacing = ls + 'em';
+    h.style.paddingLeft = ls + 'em';
+    h.style.animation = 'fadeUp 700ms cubic-bezier(.22,.9,.28,1) 150ms both';
+    box.appendChild(h);
+  }
+
+  const grid = document.createElement('div');
+  grid.className = 'name-grid';
+  grid.style.fontSize = Math.round((s.nameSize || 30) * scale) + 'px';
+  grid.style.color = s.nameColor || '#5C3A2E';
+  grid.style.fontWeight = s.nameWeight || 400;
+
+  s.names.forEach((n, i) => {
+    const cell = document.createElement('div');
+    cell.className = 'name-cell';
+    cell.textContent = n;
+    cell.style.animation = `fadeUp 520ms cubic-bezier(.22,.9,.28,1) ${160 + i * 38}ms both`;
+    grid.appendChild(cell);
+  });
+  box.appendChild(grid);
+}
+
+/* ---------- 渲染一页 ---------- */
+function render(index){
+  document.body.dataset.slide = String(index+1);
+  const s = normalizeSlide(CONFIG.slides[index]);
+  const isBlack = s.theme === 'black';
+  document.getElementById('stage').classList.toggle('is-black', isBlack);
+  layer.innerHTML = '';
+  activeLines = [];
+
+  const box = document.createElement('div');
+  box.className = 'lyric-box' + (s.card ? ' card' : '');
+  box.style.visibility = 'hidden';
+  activeBox = box;
+
+  const tyMap = { top: 17, middle: 50, bottom: 83 };
+  const ty = (tyMap[s.vAlign] != null) ? tyMap[s.vAlign] : 50;
+
+  /* 宽度按内容自适应（单行不换行），上限 maxWidthVW，超宽由 fitAll 自动缩字 */
+  box.style.left = `calc(50% + ${s.offsetX}vw)`;
+  box.style.top  = `calc(${ty}% + ${s.offsetY}vh)`;
+  box.style.width = 'max-content';
+  box.style.maxWidth = (CONFIG.maxWidthVW * 100) + 'vw';
+  box.dataset.rotation = s.rotate;
+  box.style.textAlign = (s.align === 'left') ? 'left' : (s.align === 'right') ? 'right' : 'center';
+
+  addDecoBack(box, s);
+
+  if (s.names && s.names.length){
+    buildNameGrid(box, s);
+  } else {
+    s.lines.forEach((rawLine, idx) => {
+    const L = Object.assign({}, s, rawLine);
+    L.size = Math.max(10, Math.round((L.size || DEFAULTS.size) * (CONFIG.sizeScale || 1)));
+
+    const lineEl = document.createElement('div');
+    lineEl.className = 'line' + (isBlack ? ' warm-line' : '');
+    lineEl.dataset.size = L.size;
+    lineEl.dataset.gap = L.lineGap;
+    lineEl.style.fontFamily    = FONT_STACKS[L.font] || L.font;
+    lineEl.style.fontSize      = L.size + 'px';
+    lineEl.style.fontWeight    = L.weight;
+    lineEl.style.fontStyle     = L.italic ? 'italic' : 'normal';
+    if (L.upper) lineEl.style.textTransform = 'uppercase';
+    lineEl.style.letterSpacing = L.letterSpacing + 'em';
+    /* 抵消行尾字间距造成的视觉左偏，保证整行真正居中 */
+    if (L.letterSpacing) lineEl.style.paddingLeft = L.letterSpacing + 'em';
+    lineEl.style.lineHeight    = L.lineHeight;
+
+
+    applyTextStyle(lineEl, L);
+    buildLine(lineEl, L);
+    box.appendChild(lineEl);
+    activeLines.push(lineEl);
+    });
+  }
+
+  addDecoFront(box, s);
+
+  layer.appendChild(box);
+  fitAll();
+  box.style.visibility = 'visible';
+
+  applyWash(s.wash);
+
+  if (s.exit === 'dissolve') box.style.setProperty('--dissolveDur',s.exitDur+'ms');
+}
+
+/* ---------- 漂浮点缀 ---------- */
+function buildFloaters(){
+  const host = document.getElementById('floaters');
+  if (!CONFIG.floatingDecor) return;
+
+  const items = [
+    { kind:'leaf', c:'#B4552B', x:'7%',   y:'24%', w:'3.4vw', dur:38, r:18,  dx:'16px', dy:'-22px', o:.52 },
+    { kind:'leaf', c:'#C0803A', x:'87%',  y:'30%', w:'2.9vw', dur:44, r:-26, dx:'-18px',dy:'-15px', o:.48 },
+    { kind:'leaf', c:'#9A4A22', x:'18%',  y:'76%', w:'2.7vw', dur:40, r:40,  dx:'11px', dy:'-19px', o:.42 },
+    { kind:'leaf', c:'#C99A2E', x:'76%',  y:'68%', w:'2.5vw', dur:48, r:-14, dx:'-13px',dy:'-17px', o:.46 },
+    { kind:'leaf', c:'#B8791F', x:'56%',  y:'86%', w:'2.2vw', dur:52, r:8,   dx:'9px',  dy:'-13px', o:.34 },
+    { kind:'half',               x:'48%', y:'7%',  w:'2.3vw', dur:56, r:0,   dx:'8px',  dy:'-11px', o:.38 },
+    { kind:'half',               x:'12%', y:'52%', w:'1.9vw', dur:61, r:0,   dx:'-7px', dy:'-9px',  o:.28 },
+    { kind:'leaf', c:'#A8452B', x:'93%',  y:'54%', w:'2.1vw', dur:57, r:-38, dx:'-8px', dy:'-12px', o:.30 }
+  ];
+
+  items.forEach((it, i) => {
+    let el;
+    if (it.kind === 'leaf'){
+      el = document.createElement('div');
+      el.className = 'floater leaf';
+      el.style.color = it.c;
+      el.innerHTML = LEAF_SVG;
+    } else {
+      el = document.createElement('div');
+      el.className = 'floater half';
+    }
+    el.style.left  = it.x;
+    el.style.top   = it.y;
+    el.style.width = it.w;
+    el.style.opacity = it.o;
+    el.style.setProperty('--r',  it.r + 'deg');
+    el.style.setProperty('--dx', it.dx);
+    el.style.setProperty('--dy', it.dy);
+    el.style.animation = `drift ${it.dur}s ease-in-out ${i * 2.3}s infinite`;
+    host.appendChild(el);
+  });
+
+  /* 细小的光尘，增加空气感 */
+  for (let i = 0; i < 10; i++){
+    const el = document.createElement('div');
+    el.className = 'floater dust';
+    const s = 3 + Math.random() * 6;
+    el.style.width  = s + 'px';
+    el.style.height = s + 'px';
+    el.style.left = (5 + Math.random() * 90) + '%';
+    el.style.top  = (10 + Math.random() * 80) + '%';
+    el.style.setProperty('--dx', (Math.random() * 30 - 15) + 'px');
+    el.style.setProperty('--dy', (-10 - Math.random() * 26) + 'px');
+    el.style.animation = `dustDrift ${14 + Math.random() * 14}s ease-in-out ${i * 1.7}s infinite`;
+    host.appendChild(el);
+  }
+}
+
+/* ---------- 应用自定义背景 ---------- */
+function applyBackground(){
+  if (!CONFIG.backgroundImage) return;
+  const bg = document.getElementById('bg');
+  bg.style.setProperty('--bgimg', `url("${CONFIG.backgroundImage}")`);
+  bg.classList.add('custom');
+  document.getElementById('paper').style.display = 'none';
+  document.getElementById('decor').style.display = 'none';
+}
+
+/* 窗口尺寸变化时重新适配字号（不重播动画） */
+let resizeTimer = null;
+window.addEventListener('resize', () => {
+  if (resizeTimer) clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(fitAll, 120);
+});
+
+/* 翻到斜体、中文署名等页面时还会按需加载字形，每次加载后都重新测量。 */
+document.fonts?.addEventListener('loadingdone', fitAll);
+
+applyBackground();
+buildFloaters();
+mountReplay({
+  stage:document.getElementById('stage'), slides:CONFIG.slides, render,
+  leaving:'leaving', dissolve:'dissolving'
+});
+</script>
+</body>
+</html>

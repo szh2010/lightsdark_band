@@ -1,35 +1,21 @@
 import { create } from 'zustand'
+import type { Side } from '@/data/shows'
 
-type Theme = 'light' | 'dark'
+// index.html already selected the direct show route or the last saved theme.
+const theme: Side = document.documentElement.dataset.theme === 'autumn' ? 'autumn' : 'ocean'
 
-interface ThemeStore {
-  theme: Theme
-  toggleTheme: () => void
-  setTheme: (theme: Theme) => void
-}
-
-function getInitialTheme(): Theme {
-  const stored = localStorage.getItem('theme') as Theme | null
-  if (stored === 'light' || stored === 'dark') return stored
-  if (window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark'
-  return 'light'
-}
-
-function applyTheme(theme: Theme) {
-  document.documentElement.setAttribute('data-theme', theme)
-  localStorage.setItem('theme', theme)
-}
-
-export const useThemeStore = create<ThemeStore>((set) => ({
-  theme: getInitialTheme(),
-  toggleTheme: () =>
-    set((state) => {
-      const next = state.theme === 'dark' ? 'light' : 'dark'
-      applyTheme(next)
-      return { theme: next }
-    }),
-  setTheme: (theme: Theme) => {
-    applyTheme(theme)
-    set({ theme })
+export const useThemeStore = create<{
+  theme: Side
+  setTheme: (theme: Side) => void
+}>((set) => ({
+  theme,
+  setTheme: (next) => {
+    document.documentElement.dataset.theme = next
+    try {
+      localStorage.setItem('lightsdark-side', next)
+    } catch {
+      /* In-memory only */
+    }
+    set({ theme: next })
   },
 }))

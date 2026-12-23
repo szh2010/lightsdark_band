@@ -1,0 +1,74 @@
+html:has(.ticket-dialog[open]) {
+  overflow: hidden;
+}
+.ticket-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(920px, 94vw);
+  max-width: none;
+  max-height: 94dvh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 20px;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 20px 72px #0005;
+}
+.ticket-dialog::backdrop {
+  background: rgba(3, 9, 18, 0.76);
+  backdrop-filter: blur(12px);
+}
+.ticket-sheet {
+  display: grid;
+  justify-items: center;
+  gap: clamp(15px, 3vh, 28px);
+  padding: clamp(12px, 3vw, 30px);
+}
+.ticket-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font-weight: 500;
+  font-size: clamp(14px, 2vw, 18px);
+  letter-spacing: 0.08em;
+}
+.ticket-heading button {
+  display: grid;
+  place-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--rule);
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.ticket-heading button:hover {
+  border-color: currentColor;
+}
+.ticket-art {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 20 / 9;
+  font-size: 14px;
+  color: var(--soft);
+}
+.ticket-art img {
+  display: block;
+  width: 100%;
+  filter: drop-shadow(0 7px 10px #0002);
+  -webkit-touch-callout: default;
+  user-select: auto;
+}
+@media (max-height: 580px) and (orientation: landscape) {
+  .ticket-sheet {
+    gap: 10px;
+    padding: 10px 16px;
+  }
+  .ticket-art {
+    max-width: max(320px, calc((94dvh - 140px) * 2.22));
+  }
+}

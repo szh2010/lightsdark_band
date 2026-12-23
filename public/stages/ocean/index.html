@@ -1,0 +1,3851 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1524">
+<title>暗夜星空乐队 · Reach Out · 新年音乐会舞台回放</title>
+<link rel="preload" href="../../fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../art/waterfall.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../fonts/stage.css">
+<style>
+/* ============================================================
+   REACH OUT — LIVE SIDE SCREEN
+   千禧海盐转播 × 傍晚蓝调海岸
+   Canvas 2D 程序化背景 / 69 页
+   ============================================================ */
+:root{
+  --sky-blue:#1E78FF;
+  --sky-light:#68C4FF;
+  --candy-pink:#FF8FB1;
+  --candy-pink-light:#FFC4D6;
+  --cream:#FFF2B8;
+  --mint:#7CF3EA;
+  --pearl:#FFFDF5;
+  --peach:#FFB07A;
+  --violet:#8C7BD9;
+  --gold:#FFD08A;
+  --sea-blue:#355C7D;
+  --sand:#B9875E;
+  --night:#0C1524;
+  --night-2:#182842;
+  --night-sea:#1B3A5C;
+  --warm-light:#FFB067;
+  --chair:#18B5B5;
+  --night-cream:#FFF6E4;
+  --font-hand:"Waterfall","Kalam Screen","Kalam","Segoe Print","Bradley Hand","KaiTi","STKaiti","Kaiti SC","楷体",cursive;
+  --font-display:"Anton","Arial Narrow",Impact,"Microsoft YaHei",sans-serif;
+  --font-sans:"Noto Sans SC","Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+  --font-serif:"Noto Serif SC",Georgia,"Songti SC","STSong","SimSun",serif;
+  --font-mono:"Space Mono","SFMono-Regular",Consolas,"Courier New",monospace;
+  --safe-x:clamp(18px,2.5vw,48px);
+  --safe-y:clamp(16px,2.2vw,40px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--night)}
+body{
+  font-family:var(--font-sans);
+  color:var(--pearl);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  user-select:none;
+  -webkit-user-select:none;
+  overscroll-behavior:none;
+}
+button{font:inherit}
+#app{position:fixed;inset:0;overflow:hidden;isolation:isolate;background:var(--night)}
+#scenes,#scenes .scene,#wash,#readability,#grain,#lightLeak,#lyrics{position:absolute;inset:0}
+#scenes{z-index:0;overflow:hidden}
+.scene{opacity:0;transition:opacity 1.2s cubic-bezier(.4,0,.2,1);will-change:opacity}
+.scene.is-active{opacity:1}
+.scene canvas,.scene-photo{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scene canvas{transition:opacity .8s ease}
+.scene-photo{
+  background-size:cover;
+  background-position:center;
+  opacity:0;
+  transform:scale(1.025);
+  transition:opacity .9s ease;
+}
+.scene.has-photo .scene-photo{opacity:1;animation:kenBurns 34s ease-in-out infinite alternate}
+.scene.has-photo canvas{opacity:0}
+@keyframes kenBurns{from{transform:scale(1.025) translate3d(-.6%,-.3%,0)}to{transform:scale(1.075) translate3d(.7%,.5%,0)}}
+
+#wash{
+  z-index:1;
+  pointer-events:none;
+  opacity:0;
+  mix-blend-mode:soft-light;
+  transition:opacity .45s ease;
+}
+#readability{
+  z-index:2;
+  pointer-events:none;
+  transition:background 1.2s ease,opacity .8s ease;
+}
+body[data-stage="day-beach"] #readability{
+  background:
+    radial-gradient(ellipse 62% 54% at 50% 49%,rgba(8,38,88,.16),rgba(8,38,88,.05) 58%,transparent 78%),
+    linear-gradient(180deg,rgba(4,30,70,.08),transparent 24%,transparent 76%,rgba(83,48,28,.12));
+}
+body[data-stage="holo-pastel"] #readability{
+  background:
+    radial-gradient(ellipse 68% 62% at 50% 48%,rgba(42,27,86,.36),rgba(42,27,86,.19) 52%,rgba(42,27,86,.05) 74%,transparent 92%),
+    linear-gradient(180deg,rgba(56,32,92,.10),transparent 28%,transparent 70%,rgba(25,57,101,.20));
+}
+body[data-stage="sunset-beach"] #readability{
+  background:
+    radial-gradient(ellipse 62% 56% at 50% 48%,rgba(49,34,70,.20),rgba(49,34,70,.06) 60%,transparent 80%),
+    linear-gradient(180deg,rgba(55,38,82,.08),transparent 28%,transparent 74%,rgba(45,29,38,.18));
+}
+body[data-stage="night-beach"] #readability{
+  background:
+    radial-gradient(ellipse 58% 52% at 50% 47%,rgba(2,7,16,.30),rgba(2,7,16,.10) 62%,transparent 82%),
+    linear-gradient(180deg,rgba(2,7,16,.14),transparent 28%,transparent 72%,rgba(2,7,16,.34));
+}
+#grain{
+  z-index:7;
+  pointer-events:none;
+  opacity:.12;
+  mix-blend-mode:soft-light;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='.42'/%3E%3C/svg%3E");
+}
+#grain::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  opacity:.24;
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px);
+}
+#lightLeak{
+  z-index:3;
+  pointer-events:none;
+  opacity:0;
+  mix-blend-mode:screen;
+  background:radial-gradient(circle at 50% 48%,rgba(255,244,214,.34),rgba(255,143,177,.12) 34%,transparent 68%);
+  transition:opacity .65s ease;
+}
+#lightLeak.is-on{opacity:.34}
+
+/* ---------- 歌词 ---------- */
+#lyrics{
+  z-index:6;
+  pointer-events:none;
+  opacity:1;
+  filter:blur(0);
+  transform:scale(1);
+  transition:opacity .18s ease,filter .22s ease,transform .22s ease;
+  will-change:opacity,filter,transform;
+}
+#lyrics.is-leaving{opacity:0;filter:blur(8px);transform:scale(.992)}
+.lyric-box{
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:max-content;
+  max-width:var(--maxw,86vw);
+  text-align:left;
+  transform:translate(-50%,-50%);
+  transform-origin:center center;
+  will-change:transform,opacity,filter;
+}
+.line{
+  display:block;
+  width:max-content;
+  max-width:none;
+  position:relative;
+  white-space:nowrap;
+  line-height:1.25;
+  letter-spacing:var(--ls,.015em);
+  opacity:1;
+  transform-origin:center center;
+  will-change:transform,opacity,filter;
+}
+.line .word,.line .ch{display:inline-block;white-space:pre}
+.line .part{display:inline;white-space:inherit}
+.line.is-wrapped{
+  width:auto;
+  max-width:100%;
+  white-space:normal;
+  overflow-wrap:normal;
+  word-break:normal;
+  line-break:strict;
+}
+.line.is-wrapped .word{display:inline;white-space:nowrap}
+.line.is-wrapped .word.cjk-unit{display:inline-block;white-space:pre}
+.font-hand{font-family:var(--font-hand);font-weight:600;font-kerning:normal;font-synthesis:weight}
+.font-display{font-family:var(--font-display);font-weight:900}
+.font-serif{font-family:var(--font-serif)}
+.font-sans{font-family:var(--font-sans)}
+.font-mono{font-family:var(--font-mono)}
+.fx-gradient{
+  background-image:linear-gradient(104deg,var(--g1,#FFF2B8) 0%,var(--g2,#FF8FB1) 48%,var(--g3,#68C4FF) 100%);
+  background-size:100% 100%;
+  background-position:0 50%;
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent!important;
+  -webkit-text-fill-color:transparent;
+  --fx-filter:drop-shadow(0 2px 2px rgba(32,23,68,.34)) drop-shadow(0 0 20px rgba(255,238,190,.16));
+  filter:var(--fx-filter);
+}
+.fx-gradient .part{color:inherit!important}
+/* 逐字入场时把渐变挂在每个字上，避免 background-clip:text 在独立图层中失效。 */
+.fx-gradient-split{
+  color:transparent!important;
+  filter:drop-shadow(0 2px 5px rgba(25,44,78,.14));
+}
+.fx-gradient-split .ch{
+  background-image:linear-gradient(104deg,var(--g1,#FFF2B8) 0%,var(--g2,#FF8FB1) 48%,var(--g3,#68C4FF) 100%);
+  background-repeat:no-repeat;
+  background-size:var(--grad-w,100%) 100%;
+  background-position:var(--grad-x,0px) 50%;
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent!important;
+  -webkit-text-fill-color:transparent!important;
+}
+.fx-glow{text-shadow:0 0 22px rgba(255,246,228,.42),0 0 64px rgba(255,176,103,.18),0 2px 8px rgba(0,0,0,.20)}
+.fx-soft{text-shadow:0 2px 5px rgba(12,21,36,.20),0 8px 30px rgba(12,21,36,.16)}
+/* ---------- 大字：干净的单色空心描边，无彩色叠影 ---------- */
+.fx-hollow{
+  --hollow-stroke:clamp(1.8px,.03em,5px);
+  position:relative;
+  color:transparent!important;
+  -webkit-text-fill-color:transparent!important;
+  -webkit-text-stroke:var(--hollow-stroke) var(--hollow-main,#FFFDF5);
+  paint-order:stroke fill;
+  --fx-filter:drop-shadow(0 3px 2px rgba(16,26,48,.30)) drop-shadow(0 0 22px rgba(255,246,228,.10));
+  filter:var(--fx-filter);
+}
+.line.is-wrapped.fx-hollow,.line.is-wrapped.fx-keyword{max-width:calc(100% - 16px);margin-left:auto;margin-right:auto}
+/* ---------- 手写关键词：双色镂空叠层 ---------- */
+.fx-keyword{
+  --kw-stroke:clamp(1.6px,.026em,3.8px);
+  --kw-shift:clamp(3px,.042em,7px);
+  position:relative;
+  z-index:0;
+  isolation:isolate;
+  color:transparent!important;
+  -webkit-text-fill-color:transparent!important;
+  -webkit-text-stroke:var(--kw-stroke) var(--kw-main,#FFF6E4);
+  paint-order:stroke fill;
+  --fx-filter:drop-shadow(0 3px 2px rgba(16,26,48,.34)) drop-shadow(0 0 12px var(--kw-glow,rgba(255,234,190,.28))) drop-shadow(0 0 26px rgba(255,220,180,.10));
+  filter:var(--fx-filter);
+}
+.fx-keyword::before{
+  content:attr(data-text);
+  position:absolute;
+  left:0;top:0;
+  width:100%;
+  z-index:-1;
+  pointer-events:none;
+  white-space:inherit;
+  text-align:inherit;
+  font:inherit;
+  line-height:inherit;
+  letter-spacing:inherit;
+  color:transparent!important;
+  -webkit-text-fill-color:transparent!important;
+  -webkit-text-stroke:var(--kw-stroke) var(--kw-accent,#FF8FB1);
+  paint-order:stroke fill;
+  transform:translate(var(--kw-shift),var(--kw-shift));
+  opacity:1;
+}
+.fx-karaoke .ch{color:var(--base-color,#FFF6E4)}
+.fx-karaoke .ch.is-lit{color:var(--highlight,#FFB067);text-shadow:0 0 18px rgba(255,176,103,.55)}
+.line.is-breathing{animation:var(--enter-animation,none),breathe 5.8s ease-in-out 1.1s infinite}
+@keyframes breathe{0%,100%{opacity:.84}50%{opacity:1}}
+
+/* ---------- 入场动画 ---------- */
+@keyframes fadeUp{from{opacity:0;transform:translate3d(0,.16em,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes blurIn{from{opacity:0;filter:blur(12px) var(--fx-filter,blur(0px));transform:translate3d(0,.06em,0)}to{opacity:1;filter:blur(0) var(--fx-filter,blur(0px));transform:translate3d(0,0,0)}}
+@keyframes scaleIn{0%{opacity:0;transform:translate3d(0,.1em,0) scale(.985)}60%{opacity:1}100%{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@keyframes slamIn{
+  0%{opacity:0;transform:translate3d(0,.16em,0);filter:blur(10px)}
+  100%{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}
+}
+@keyframes misprintIn{0%{opacity:0;filter:blur(8px)}100%{opacity:1;filter:blur(0)}}
+@keyframes extrudeIn{0%{opacity:0;transform:translate3d(0,.12em,0);filter:blur(8px)}100%{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}
+@keyframes hollowIn{
+  0%{opacity:0;transform:translate3d(0,.07em,0) scale(.994)}
+  58%{opacity:1}
+  100%{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+@keyframes writeChar{0%{opacity:0;transform:translate3d(0,.1em,0)}100%{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes typeChar{from{opacity:0}to{opacity:1}}
+@keyframes popWord{0%{opacity:0;transform:translate3d(0,.1em,0)}100%{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes misprintBefore{0%{transform:translate(-.24em,.14em)}100%{transform:translate(calc(var(--stack-gap,7px) * -1),calc(var(--stack-gap,7px) * -1))}}
+@keyframes misprintAfter{0%{transform:translate(.26em,-.12em)}100%{transform:translate(var(--stack-gap,7px),var(--stack-gap,7px))}}
+.anim-fadeUp{animation:fadeUp var(--dur,1100ms) cubic-bezier(.22,.7,.25,1) var(--delay,0ms) both}
+.anim-blurIn{animation:blurIn var(--dur,1250ms) cubic-bezier(.2,.75,.25,1) var(--delay,0ms) both}
+.anim-scaleIn{animation:scaleIn var(--dur,1150ms) cubic-bezier(.22,.8,.28,1) var(--delay,0ms) both}
+.anim-slamIn{animation:slamIn var(--dur,1150ms) cubic-bezier(.22,.75,.25,1) var(--delay,0ms) both}
+.anim-misprintIn{animation:misprintIn var(--dur,700ms) ease var(--delay,0ms) both}
+.anim-misprintIn::before{animation:misprintBefore var(--dur,900ms) cubic-bezier(.16,1,.3,1) var(--delay,0ms) both}
+.anim-misprintIn::after{animation:misprintAfter var(--dur,900ms) cubic-bezier(.16,1,.3,1) var(--delay,0ms) both}
+.anim-extrudeIn{animation:extrudeIn var(--dur,1100ms) cubic-bezier(.2,.8,.25,1) var(--delay,0ms) both}
+.anim-hollowIn{animation:hollowIn var(--dur,1150ms) cubic-bezier(.18,.8,.25,1) var(--delay,0ms) both}
+
+/* ---------- 消散 ---------- */
+.lyric-box.is-dissolving{
+  opacity:0;
+  filter:blur(22px);
+  transform:translate(-50%,-50%) scale(.985);
+  transition:opacity var(--dissolve-dur,3000ms) ease-in,filter var(--dissolve-dur,3000ms) ease-in,transform var(--dissolve-dur,3000ms) ease-in;
+}
+.lyric-box.is-dissolving .line{
+  letter-spacing:calc(var(--ls,.01em) + .24em)!important;
+  transition:letter-spacing var(--dissolve-dur,3000ms) ease-in;
+}
+.lyric-box.is-dissolving .member-card,.lyric-box.is-dissolving .thanks-panel{opacity:0;transition:opacity var(--dissolve-dur,3000ms) ease-in}
+
+/* ---------- 成员名单（仅保留姓名与角色） ---------- */
+.member-card{
+  position:relative;
+  width:max-content;
+  max-width:min(1380px,86vw);
+  padding:0;
+  animation:blurIn 1250ms cubic-bezier(.2,.75,.25,1) both;
+}
+.member-role{
+  font-family:var(--font-mono);
+  font-size:clamp(14px,1.1vw,20px);
+  letter-spacing:.28em;
+  line-height:1.6;
+  color:rgba(255,246,228,.8);
+  text-shadow:0 0 14px rgba(255,246,228,.18);
+  text-align:left;
+  text-transform:uppercase;
+  animation:fadeUp 700ms ease 160ms both;
+}
+.member-name{
+  margin:clamp(12px,1.5vw,24px) 0 0;
+  width:max-content;
+  max-width:100%;
+  font-family:var(--font-serif);
+  font-weight:700;
+  font-size:clamp(64px,7.2vw,126px);
+  line-height:1.24;
+  letter-spacing:.08em;
+  color:#FFF6E4;
+  text-align:left;
+  white-space:nowrap;
+  text-shadow:0 0 28px rgba(255,246,228,.26),0 10px 34px rgba(0,0,0,.24);
+  animation:scaleIn 1200ms cubic-bezier(.22,.8,.28,1) 360ms both;
+}
+
+/* ---------- 致谢 ---------- */
+.thanks-panel{
+  width:min(1380px,88vw);
+  text-align:left;
+  animation:blurIn 1250ms cubic-bezier(.2,.75,.25,1) both;
+}
+.thanks-kicker{
+  font-family:var(--font-mono);
+  font-size:clamp(10px,.85vw,16px);
+  letter-spacing:.42em;
+  line-height:1.5;
+  color:rgba(255,246,228,.64);
+  text-shadow:0 0 14px rgba(255,246,228,.16);
+  text-transform:uppercase;
+}
+.thanks-heading{
+  margin-top:10px;
+  font-family:var(--font-serif);
+  font-weight:600;
+  font-size:clamp(26px,2.6vw,48px);
+  letter-spacing:.28em;
+  line-height:1.25;
+  color:#FFF6E4;
+  text-shadow:0 0 24px rgba(255,246,228,.24);
+}
+.thanks-rule{
+  width:min(360px,30vw);height:1px;
+  margin:clamp(16px,2vw,30px) 0;
+  background:linear-gradient(90deg,rgba(255,176,103,.72),transparent);
+}
+.thanks-grid{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:flex-start;
+  align-items:center;
+  gap:.42em .95em;
+  width:100%;
+  margin:0;
+  font-size:var(--thanks-size,26px);
+}
+.thanks-name{
+  flex:0 0 auto;
+  white-space:nowrap;
+  font-family:var(--font-sans);
+  font-weight:400;
+  letter-spacing:.06em;
+  line-height:1.42;
+  color:#F3F8FC;
+  text-shadow:0 1px 3px rgba(2,10,24,.92),0 0 10px rgba(2,10,24,.62);
+  animation:fadeUp 720ms ease both;
+  animation-delay:var(--name-delay,0ms);
+}
+/* Soft dark edges keep light lettering legible over the moonlit water. */
+body[data-stage="night-beach"] .fx-soft{
+  text-shadow:0 2px 4px rgba(3,13,29,.84),0 4px 18px rgba(3,13,29,.56)
+}
+body[data-stage="night-beach"] .fx-keyword{
+  --fx-filter:drop-shadow(0 2px 2px rgba(2,11,24,.85)) drop-shadow(0 0 10px var(--kw-glow));
+}
+body[data-stage="night-beach"] .font-hand.fx-gradient{
+  --night-ink:drop-shadow(0 2px 2px rgba(2,11,24,.85)) drop-shadow(0 0 8px rgba(4,17,33,.46))
+}
+.thanks-site{
+  margin-top:.55em;
+  font:500 20px/1.5 var(--font-sans);
+  letter-spacing:.08em;
+  word-spacing:.36em;
+  color:#F3F8FF;
+  text-shadow:0 2px 4px rgba(2,10,24,.9),0 0 12px rgba(4,16,32,.6);
+  animation:fadeUp 950ms ease 1650ms both;
+}
+.thanks-site span,.thanks-site strong{display:inline-block;white-space:nowrap}
+.thanks-site strong{
+  font:600 1.26em/1.35 var(--font-sans);
+  letter-spacing:.03em;
+  word-spacing:normal;
+  color:#C4E8FF;
+  text-shadow:0 2px 4px rgba(2,10,24,.95),0 0 14px rgba(147,212,255,.32);
+}
+.thanks-greeting{
+  display:block;
+  text-wrap:balance;
+  margin-top:.1em;
+  font-size:.68em;
+  line-height:1.3;
+  color:#E5F5FF;
+  text-shadow:0 2px 4px rgba(2,10,24,.9),0 0 16px rgba(164,219,255,.3);
+  animation:fadeUp 1050ms ease 1250ms both;
+}
+.thanks-signoff{
+  margin-top:clamp(22px,3vw,48px);
+  font-family:var(--font-hand);
+  font-weight:700;
+  font-size:clamp(28px,5vw,88px);
+  line-height:1.18;
+  color:#FFF1D4;
+  text-shadow:0 2px 4px rgba(2,10,24,.84),0 0 20px rgba(255,230,182,.26);
+  animation:fadeUp 1200ms ease 950ms both;
+}
+
+@media(max-height:480px) {
+  .thanks-rule {margin:5px 0}
+  .thanks-grid {gap:.1em .66em}
+  .thanks-heading,.thanks-signoff,.thanks-site {margin-top:4px}
+}
+@media(max-width:600px) {
+  .thanks-grid {gap:.26em .75em}
+  .thanks-site {letter-spacing:.02em}
+  .line.is-wrapped {text-wrap:balance}
+}
+/* 花体手写溢出修复：渐变背景绘制到带出血区的伪元素上，避免花体笔画被行盒裁切 */
+.font-hand.fx-gradient{
+  --bleed-x:.26em;
+  --bleed-x2:.52em;
+  --bleed-top:.30em;
+  --bleed-bottom:.58em;
+  background-image:none;
+}
+.font-hand.fx-gradient::before{
+  content:attr(data-text);
+  position:absolute;
+  left:calc(0px - var(--bleed-x));
+  top:calc(0px - var(--bleed-top));
+  width:calc(100% + var(--bleed-x2));
+  min-height:calc(100% + var(--bleed-top) + var(--bleed-bottom));
+  padding:var(--bleed-top) var(--bleed-x) var(--bleed-bottom);
+  box-sizing:border-box;
+  background-image:linear-gradient(104deg,var(--g1,#FFF2B8) 0%,var(--g2,#FF8FB1) 48%,var(--g3,#68C4FF) 100%);
+  background-size:100% 100%;
+  background-position:0 50%;
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent!important;
+  -webkit-text-fill-color:transparent!important;
+  font:inherit;
+  line-height:inherit;
+  letter-spacing:inherit;
+  white-space:inherit;
+  text-align:inherit;
+  pointer-events:none;
+}
+
+/* Waterfall：普通手写渐变行保留合成加粗与轻微侵蚀；镂空叠色关键词改用原始 Regular 粗细、不加侵蚀 */
+.waterfall-filter-defs{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+.font-hand.fx-gradient{--fx-filter:url(#waterfall-thin) var(--night-ink,drop-shadow(0 2px 2px rgba(32,23,68,.34)) drop-shadow(0 0 20px rgba(255,238,190,.16)))}
+.font-hand.fx-keyword{font-weight:400!important;font-synthesis:none}
+@media (max-width:900px){
+  .font-hand.fx-gradient{--fx-filter:url(#waterfall-thin-sm) var(--night-ink,drop-shadow(0 2px 2px rgba(32,23,68,.34)) drop-shadow(0 0 20px rgba(255,238,190,.16)))}
+}
+/* Night sky follows the photograph's slow zoom. */
+.ro-sky{position:absolute;left:0;top:0;width:100%;height:46%;overflow:hidden;pointer-events:none}
+.ro-star{position:absolute;border-radius:50%;background:currentColor;box-shadow:0 0 .28vw currentColor;opacity:.52;
+  animation:ro-shimmer 5s ease-in-out infinite alternate}
+.ro-star.beacon{box-shadow:0 0 .23vw currentColor,0 0 .55vw currentColor}
+.ro-star.beacon::before,.ro-star.beacon::after{
+  content:"";position:absolute;left:-135%;top:33%;width:370%;height:34%;
+  background:linear-gradient(90deg,transparent,currentColor,transparent);opacity:.8}
+.ro-star.beacon::after{transform:rotate(90deg) scaleX(1.35)}
+@keyframes ro-shimmer{from{opacity:.13;transform:scale(.74)}to{opacity:.96;transform:scale(1.08)}}
+.ro-trail{position:absolute;top:7%;left:82%;width:10vw;height:max(1px,.075vw);opacity:0;
+  background:linear-gradient(90deg,#fff,#c2e6ff70 25%,transparent);transform-origin:left center;
+  animation:ro-cross 26s linear infinite 4s}
+.ro-trail::before{content:"";position:absolute;left:0;top:-50%;width:2px;height:200%;background:white;border-radius:50%;box-shadow:0 0 5px 1px #bce4ff}
+@keyframes ro-cross{
+  0%{transform:translate(0,0) rotate(-23deg);opacity:0}
+  1.5%{opacity:.74}
+  6%,100%{transform:translate(-16vw,6.8vw) rotate(-23deg);opacity:0}
+}
+.scene:not(.is-active) .ro-sky i,body.is-blackout .ro-sky i{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.ro-sky i{animation:none!important}.ro-trail{display:none}}
+
+.ro-shower{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}
+body.has-shower .ro-shower{opacity:1}
+.ro-shower .ro-trail{animation:ro-rain 3.12s linear infinite}
+body:not(.has-shower) .ro-shower i{animation-play-state:paused}
+/* Same 1.56s flight and peak opacity as ro-cross, shorter idle time. */
+@keyframes ro-rain{
+  0%{transform:translate(0,0) rotate(-23deg);opacity:0}
+  12.5%{opacity:.74}
+  50%,100%{transform:translate(-16vw,6.8vw) rotate(-23deg);opacity:0}
+}
+/* Day beach. Place the shoreline and reflected light in the 2080 x 1152
+   photograph's coordinates, including the crop from background-size: cover. */
+.scene[data-stage="day-beach"] .scene-photo{overflow:hidden}
+.ro-day,.ro-day div,.ro-day i,.ro-day svg{position:absolute;pointer-events:none}
+.ro-day{left:50%;top:50%;width:100vw;height:55.384615vw;min-width:180.555556vh;min-height:100vh;
+  transform:translate(-50%,-50%);overflow:hidden}
+.ro-day div{left:0;width:100%;background-repeat:no-repeat}
+.ro-day .ro-clouds{top:0;height:72%;background-size:100% 138.888889%;transform-origin:50% 100%;
+  animation:ro-breeze 28s ease-in-out infinite alternate}
+@keyframes ro-breeze{
+  from{transform:skewX(-.5deg) scaleY(1.005)}
+  to{transform:skewX(1.85deg) scaleY(1.025)}
+}
+.ro-day .ro-sun{top:16%;left:49%;width:51%;height:65%;
+  background:radial-gradient(ellipse closest-side,rgba(255,234,175,.38),rgba(255,181,94,.13) 57%,transparent);
+  animation:ro-sunlight 9s ease-in-out infinite alternate}
+@keyframes ro-sunlight{from{opacity:.08}to{opacity:.65}}
+/* Keep the dry sand still. The foam moves furthest in the foreground. */
+.ro-day .ro-sea{bottom:0;height:25%;overflow:hidden;
+  -webkit-mask-image:linear-gradient(21deg,transparent 27%,#000 33.5%);
+  mask-image:linear-gradient(21deg,transparent 27%,#000 33.5%)}
+.ro-day .ro-swash{top:0;width:62.5%;height:100%;background-position:left bottom;background-size:160% 400%;
+  -webkit-mask-image:linear-gradient(90deg,#000 79%,transparent);
+  mask-image:linear-gradient(90deg,#000 79%,transparent);
+  transform-origin:0 0;animation:ro-tide 13.6s ease-in-out -1s infinite}
+@keyframes ro-tide{
+  0%,100%{transform:skewX(-.5deg) scaleY(1.003)}
+  21%{transform:skewX(-6.8deg) scaleY(1.063)}
+  53%{transform:skewX(-1.4deg) scaleY(1.008)}
+  72%{transform:skewX(-4.8deg) scaleY(1.043)}
+}
+.ro-day .ro-swell{left:40%;width:60%;top:0;height:100%;
+  -webkit-mask-image:linear-gradient(21deg,transparent 17%,#000 36%);
+  mask-image:linear-gradient(21deg,transparent 17%,#000 36%)}
+.ro-day .ro-ripple{top:0;height:100%;background-size:166.666667% 400%;background-position:right bottom;
+  -webkit-mask-image:repeating-linear-gradient(176deg,transparent 0%,#000 7%,transparent 16%);
+  mask-image:repeating-linear-gradient(176deg,transparent 0%,#000 7%,transparent 16%);
+  transform-origin:0 0;animation:ro-ripple 3.9s linear -1s infinite}
+.ro-day .ro-ripple + .ro-ripple{
+  -webkit-mask-image:repeating-linear-gradient(184deg,transparent 0%,#000 10%,transparent 23%);
+  mask-image:repeating-linear-gradient(184deg,transparent 0%,#000 10%,transparent 23%);
+  animation-duration:5.6s;animation-delay:-3.8s}
+@keyframes ro-ripple{
+  0%{opacity:0;transform:skewX(0deg) scaleY(1)}
+  38%{opacity:.88}
+  100%{opacity:0;transform:skewX(-2.5deg) scaleY(1.024)}
+}
+.ro-day .ro-glint{border-radius:50%;background:currentColor;min-height:1px;
+  box-shadow:0 0 .23vw currentColor;opacity:0;animation:ro-glint 3s linear infinite}
+@keyframes ro-glint{
+  0%,68%{opacity:0;transform:translate(0,0) scaleX(.16)}
+  75%{opacity:.92}
+  81%{opacity:.32;transform:translate(-23%,60%) scaleX(1)}
+  86%{opacity:.62}
+  100%{opacity:0;transform:translate(-65%,135%) scaleX(.18)}
+}
+/* A loose group of distant gulls. Each wing hinges at the shoulder. */
+.ro-day .ro-flock{height:15%;top:12%;animation:ro-passage 40s linear -7s infinite}
+@keyframes ro-passage{
+  from{transform:translate3d(-22%,0,0)}
+  34%{transform:translate3d(28%,-19%,0)}
+  61%{transform:translate3d(68%,12%,0)}
+  86%,100%{transform:translate3d(105%,-9%,0)}
+}
+.ro-flock svg{overflow:visible;width:2.35%;left:17%;top:30%;opacity:.8;
+  animation:ro-bank 6.8s ease-in-out infinite alternate}
+.ro-flock svg:nth-child(2){width:1.76%;left:10.5%;top:64%;opacity:.68;animation-delay:-3s}
+.ro-flock svg:nth-child(3){width:1.39%;left:6%;top:41%;opacity:.56;animation-delay:-5s}
+@keyframes ro-bank{
+  from{transform:translateY(-30%) rotate(-9deg)}
+  to{transform:translateY(26%) rotate(7deg)}
+}
+.ro-flock .ro-wing{transform-origin:50% 50%;animation:ro-beat 5s ease-in-out infinite}
+.ro-flock .ro-far{animation-name:ro-beat-far}
+.ro-flock svg:nth-child(2) .ro-wing{animation-duration:4.4s;animation-delay:-1.6s}
+.ro-flock svg:nth-child(3) .ro-wing{animation-duration:4.8s;animation-delay:-3.5s}
+@keyframes ro-beat{
+  0%,30%,55%,100%{transform:skewY(0deg)}
+  36%,48%{transform:skewY(16deg)}
+  42%{transform:skewY(-24deg)}
+}
+@keyframes ro-beat-far{
+  0%,30%,55%,100%{transform:skewY(0deg)}
+  36%,48%{transform:skewY(-16deg)}
+  42%{transform:skewY(24deg)}
+}
+.scene:not(.is-active) .ro-day *,body.is-blackout .ro-day *{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.ro-day{display:none}}
+</style>
+<link rel="stylesheet" href="../replay.css">
+</head>
+<body data-stage="day-beach">
+<svg class="waterfall-filter-defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="waterfall-thin" x="-60%" y="-120%" width="220%" height="340%" color-interpolation-filters="sRGB">
+      <feMorphology in="SourceGraphic" operator="erode" radius="0.32"/>
+    </filter>
+    <filter id="waterfall-thin-sm" x="-60%" y="-120%" width="220%" height="340%" color-interpolation-filters="sRGB">
+      <feMorphology in="SourceGraphic" operator="erode" radius="0.10"/>
+    </filter>
+  </defs>
+</svg>
+<div id="app">
+  <div id="scenes" aria-hidden="true">
+    <div class="scene is-active" data-stage="day-beach"><canvas></canvas><div class="scene-photo"></div></div>
+    <div class="scene" data-stage="holo-pastel"><canvas></canvas><div class="scene-photo"></div></div>
+    <div class="scene" data-stage="sunset-beach"><canvas></canvas><div class="scene-photo"></div></div>
+    <div class="scene" data-stage="night-beach"><canvas></canvas><div class="scene-photo"></div></div>
+  </div>
+  <div id="wash"></div>
+  <div id="readability"></div>
+  <div id="lightLeak"></div>
+  <main id="lyrics" aria-label="Reach Out 歌词"></main>
+  <div id="grain" aria-hidden="true"></div>
+</div>
+
+<script src="../replay.js"></script>
+<script>
+/* 保留现场侧屏的全部 69 页。网页中的翻页和淡出由 replay.js 统一控制。 */
+const CONFIG = {
+  "sizeScale": 1,
+  "maxWidthVW": 0.86,
+  "transitionMs": 1200,
+  "backgrounds": {
+    "day": "../../art/day.jpg",
+    "holo": "../../art/holo.jpeg",
+    "sunset": "../../art/day.jpg",
+    "night": "../../art/night.jpeg"
+  },
+  "slides": [
+    {
+      "stage": "day-beach",
+      "section": "PRE-SHOW",
+      "lines": [
+        {
+          "text": "Hi!",
+          "font": "display",
+          "size": 224,
+          "anim": "hollowIn",
+          "delay": 0,
+          "color": "#FFFDF5"
+        },
+        {
+          "text": "We're Lightsdark",
+          "font": "display",
+          "size": 140,
+          "anim": "hollowIn",
+          "delay": 440,
+          "color": "#FFD5E4"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,193,214,.12)"
+    },
+    {
+      "stage": "day-beach",
+      "section": "PRE-SHOW",
+      "lines": [
+        {
+          "text": "At the end of year",
+          "font": "sans",
+          "size": 34,
+          "color": "#FFFDF5",
+          "weight": 700,
+          "anim": "fadeUp",
+          "delay": 0,
+          "effect": "soft",
+          "letterSpacing": 0.16
+        },
+        {
+          "text": "we want to bring you",
+          "font": "sans",
+          "size": 34,
+          "color": "#FFE7A8",
+          "weight": 500,
+          "anim": "fadeUp",
+          "delay": 220,
+          "effect": "soft",
+          "letterSpacing": 0.16
+        },
+        {
+          "text": "a song called",
+          "font": "sans",
+          "size": 34,
+          "color": "#FFFDF5",
+          "weight": 500,
+          "anim": "fadeUp",
+          "delay": 440,
+          "effect": "soft",
+          "letterSpacing": 0.16
+        },
+        {
+          "text": "Reach Out",
+          "font": "display",
+          "size": 196,
+          "anim": "hollowIn",
+          "delay": 680,
+          "color": "#FFFDF5"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,143,177,.14)"
+    },
+    {
+      "stage": "holo-pastel",
+      "section": "OPENING",
+      "lines": [
+        {
+          "text": "暗夜星空乐队",
+          "font": "sans",
+          "size": 32,
+          "color": "#FFF6E4",
+          "weight": 500,
+          "anim": "fadeUp",
+          "delay": 0,
+          "effect": "soft",
+          "letterSpacing": 0.24
+        },
+        {
+          "text": "Reach Out",
+          "font": "hand",
+          "size": 188,
+          "anim": "scaleIn",
+          "delay": 560,
+          "effect": "gradient",
+          "grad": [
+            "#FFEAA0",
+            "#FF8DB7",
+            "#4FB8FF"
+          ]
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,246,228,.10)"
+    },
+    {
+      "stage": "day-beach",
+      "section": "VERSE 01",
+      "lines": [
+        {
+          "text": "If our arms",
+          "font": "hand",
+          "size": 128,
+          "anim": "fadeUp",
+          "delay": 0,
+          "effect": "gradient",
+          "grad": [
+            "#FFE79A",
+            "#FF9BBE",
+            "#5AB8FF"
+          ]
+        },
+        {
+          "text": "were reaching out",
+          "font": "serif",
+          "size": 112,
+          "color": "#FFF6E4",
+          "anim": "blurIn",
+          "delay": 420,
+          "effect": "soft"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,242,184,.10)"
+    },
+    {
+      "stage": "day-beach",
+      "section": "VERSE 01",
+      "lines": [
+        {
+          "text": "If our words",
+          "font": "hand",
+          "size": 122,
+          "anim": "fadeUp",
+          "delay": 0,
+          "effect": "gradient",
+          "grad": [
+            "#FFE79A",
+            "#FF9BBE",
+            "#5AB8FF"
+          ]
+        },
+        {
+          "text": "could only bridge",
+          "font": "serif",
+          "size": 108,
+          "color": "#FFF6E4",
+          "anim": "blurIn",
+          "delay": 400,
+          "effect": "soft"
+        },
+        {
+          "text": "the doubt",
+          "font": "hand",
+          "size": 140,
+          "anim": "scaleIn",
+          "delay": 820,
+          "effect": "keyword",
+          "keywordAccent": "#FF7FA8"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(104,196,255,.12)"
+    },
+    {
+      "stage": "day-beach",
+      "section": "VERSE 01",
+      "lines": [
+        {
+          "text": "Will we lose",
+          "font": "display",
+          "size": 152,
+          "anim": "hollowIn",
+          "delay": 0,
+          "color": "#FFE7F0"
+        },
+        {
+          "text": "this chance again?",
+          "font": "serif",
+          "size": 116,
+          "color": "#FFF0DA",
+          "anim": "blurIn",
+          "delay": 480,
+          "effect": "soft"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,143,177,.12)"
+    },
+    {
+      "stage": "day-beach",
+      "section": "VERSE 01",
+      "lines": [
+        {
+          "text": "Strange roads",
+          "font": "hand",
+          "size": 126,
+          "anim": "fadeUp",
+          "delay": 0,
+          "effect": "gradient",
+          "grad": [
+            "#FFE79A",
+            "#FF9BBE",
+            "#5AB8FF"
+          ]
+        },
+        {
+          "text": "with different signs",
+          "font": "serif",
+          "size": 112,
+          "color": "#FFF6E4",
+          "anim": "blurIn",
+          "delay": 420,
+          "effect": "soft"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,193,214,.10)"
+    },
+    {
+      "stage": "day-beach",
+      "section": "VERSE 01",
+      "lines": [
+        {
+          "text": "Don't even know",
+          "font": "serif",
+          "size": 96,
+          "anim": "fadeUp",
+          "delay": 0,
+          "effect": "soft"
+        },
+        {
+          "text": "where we divide",
+          "font": "serif",
+          "size": 108,
+          "anim": "blurIn",
+          "delay": 420,
+          "effect": "soft",
+          "color": "#FFE4D0"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(30,120,255,.10)"
+    },
+    {
+      "stage": "day-beach",
+      "section": "VERSE 01",
+      "lines": [
+        {
+          "text": "Are you my enemy",
+          "font": "display",
+          "size": 156,
+          "anim": "hollowIn",
+          "delay": 0,
+          "color": "#FFF6E4"
+        },
+        {
+          "text": "or my friend?",
+          "font": "display",
+          "size": 170,
+          "anim": "hollowIn",
+          "delay": 480,
+          "color": "#FFE7F0"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,143,177,.16)"
+    },
+    {
+      "stage": "day-beach",
+      "section": "PRE-CHORUS",
+      "lines": [
+        {
+          "text": "'Cause I don't know you",
+          "font": "serif",
+          "size": 122,
+          "color": "#FFF6E4",
+          "anim": "fadeUp",
+          "delay": 0,
+          "effect": "soft"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(104,196,255,.12)"
+    },
+    {
+      "stage": "holo-pastel",
+      "section": "PRE-CHORUS",
+      "lines": [
+        {
+          "text": "And you don't know me",
+          "font": "hand",
+          "size": 154,
+          "anim": "blurIn",
+          "delay": 0,
+          "effect": "gradient",
+          "grad": [
+            "#FFEAA0",
+            "#FF8DB7",
+            "#4FB8FF"
+          ]
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,193,214,.14)"
+    },
+    {
+      "stage": "holo-pastel",
+      "section": "PRE-CHORUS",
+      "lines": [
+        {
+          "text": "It's the same sun rising",
+          "font": "serif",
+          "size": 130,
+          "color": "#FFF6E4",
+          "anim": "scaleIn",
+          "delay": 0,
+          "effect": "soft"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,242,184,.16)"
+    },
+    {
+      "stage": "holo-pastel",
+      "section": "PRE-CHORUS",
+      "lines": [
+        {
+          "text": "We all just look",
+          "font": "hand",
+          "size": 134,
+          "anim": "fadeUp",
+          "delay": 0,
+          "effect": "gradient",
+          "grad": [
+            "#FFEAA0",
+            "#FF8DB7",
+            "#4FB8FF"
+          ]
+        },
+        {
+          "text": "to the sky",
+          "font": "hand",
+          "size": 144,
+          "anim": "blurIn",
+          "delay": 430,
+          "effect": "keyword",
+          "keywordAccent": "#FF6FA0"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(124,243,234,.12)"
+    },
+    {
+      "stage": "holo-pastel",
+      "section": "PRE-CHORUS",
+      "lines": [
+        {
+          "text": "If we try",
+          "font": "display",
+          "size": 208,
+          "anim": "hollowIn",
+          "delay": 0,
+          "color": "#FFF2B8"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,143,177,.14)"
+    },
+    {
+      "stage": "holo-pastel",
+      "section": "PRE-CHORUS",
+      "lines": [
+        {
+          "text": "We can work it out",
+          "font": "hand",
+          "size": 138,
+          "anim": "fadeUp",
+          "delay": 0,
+          "effect": "gradient",
+          "grad": [
+            "#FFEAA0",
+            "#FF8DB7",
+            "#4FB8FF"
+          ]
+        },
+        {
+          "text": "somehow",
+          "font": "hand",
+          "size": 160,
+          "anim": "scaleIn",
+          "delay": 520,
+          "effect": "keyword",
+          "keywordAccent": "#4AAEFF"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,176,122,.14)"
+    },
+    {
+      "stage": "holo-pastel",
+      "section": "CHORUS 01",
+      "lines": [
+        {
+          "text": "If you don't know me",
+          "font": "serif",
+          "size": 122,
+          "color": "#FFF6E4",
+          "anim": "fadeUp",
+          "delay": 0,
+          "effect": "soft"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(104,196,255,.12)"
+    },
+    {
+      "stage": "holo-pastel",
+      "section": "CHORUS 01",
+      "lines": [
+        {
+          "text": "And I don't know you",
+          "font": "hand",
+          "size": 154,
+          "anim": "blurIn",
+          "delay": 0,
+          "effect": "gradient",
+          "grad": [
+            "#FFEAA0",
+            "#FF8DB7",
+            "#4FB8FF"
+          ]
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,193,214,.14)"
+    },
+    {
+      "stage": "holo-pastel",
+      "section": "CHORUS 01",
+      "lines": [
+        {
+          "text": "How can we",
+          "font": "display",
+          "size": 158,
+          "anim": "hollowIn",
+          "delay": 0,
+          "color": "#FFFDF5"
+        },
+        {
+          "text": "be fighting",
+          "font": "display",
+          "size": 190,
+          "anim": "hollowIn",
+          "delay": 430,
+          "color": "#FFE7F0"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,143,177,.16)"
+    },
+    {
+      "stage": "holo-pastel",
+      "section": "CHORUS 01",
+      "lines": [
+        {
+          "text": "We're all connected it's true",
+          "font": "serif",
+          "size": 120,
+          "color": "#FFF6E4",
+          "anim": "scaleIn",
+          "delay": 0,
+          "effect": "soft"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(124,243,234,.12)"
+    },
+    {
+      "stage": "holo-pastel",
+      "section": "CHORUS 01",
+      "lines": [
+        {
+          "text": "Reaching out",
+          "font": "display",
+          "size": 224,
+          "anim": "hollowIn",
+          "delay": 0,
+          "color": "#FFFDF5"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,143,177,.18)"
+    },
+    {
+      "stage": "holo-pastel",
+      "section": "CHORUS 01",
+      "lines": [
+        {
+          "text": "It's only love",
+          "font": "hand",
+          "size": 134,
+          "anim": "fadeUp",
+          "delay": 0,
+          "effect": "gradient",
+          "grad": [
+            "#FFEAA0",
+            "#FF8DB7",
+            "#4FB8FF"
+          ]
+        },
+        {
+          "text": "that pulls us through",
+          "font": "serif",
+          "size": 118,
+          "color": "#FFF6E4",
+          "anim": "blurIn",
+          "delay": 430,
+          "effect": "soft"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,242,184,.14)"
+    },
+    {
+      "stage": "sunset-beach",
+      "section": "VERSE 02",
+      "lines": [
+        {
+          "text": "We all grieve",
+          "font": "hand",
+          "size": 128,
+          "anim": "fadeUp",
+          "delay": 0,
+          "effect": "gradient",
+          "grad": [
+            "#FFF6E4",
+            "#FFD08A",
+            "#FF9B6A"
+          ]
+        },
+        {
+          "text": "in different ways",
+          "font": "serif",
+          "size": 112,
+          "color": "#FFF6E4",
+          "anim": "blurIn",
+          "delay": 430,
+          "effect": "soft"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,155,106,.14)"
+    },
+    {
+      "stage": "sunset-beach",
+      "section": "VERSE 02",
+      "lines": [
+        {
+          "text": "If one tear could",
+          "font": "hand",
+          "size": 120,
+          "anim": "fadeUp",
+          "delay": 0,
+          "effect": "gradient",
+          "grad": [
+            "#FFF6E4",
+            "#FFA2C2",
+            "#FF9D6C"
+          ]
+        },
+        {
+          "text": "wash away the pain",
+          "font": "serif",
+          "size": 110,
+          "color": "#FFF6E4",
+          "anim": "blurIn",
+          "delay": 430,
+          "effect": "soft"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(246,166,193,.14)"
+    },
+    {
+      "stage": "sunset-beach",
+      "section": "VERSE 02",
+      "lines": [
+        {
+          "text": "We're all free to have",
+          "font": "hand",
+          "size": 124,
+          "anim": "fadeUp",
+          "delay": 0,
+          "effect": "gradient",
+          "grad": [
+            "#FFF6E4",
+            "#FFD08A",
+            "#FF9B6A"
+          ]
+        },
+        {
+          "text": "the faith we believe, yeah",
+          "font": "serif",
+          "size": 88,
+          "anim": "blurIn",
+          "delay": 580,
+          "effect": "soft"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,208,138,.12)"
+    },
+    {
+      "stage": "sunset-beach",
+      "section": "VERSE 02",
+      "lines": [
+        {
+          "text": "The world sleeps",
+          "font": "hand",
+          "size": 126,
+          "anim": "fadeUp",
+          "delay": 0,
+          "effect": "gradient",
+          "grad": [
+            "#FFF6E4",
+            "#FFD08A",
+            "#FF9B6A"
+          ]
+        },
+        {
+          "text": "at different times",
+          "font": "serif",
+          "size": 112,
+          "color": "#FFF6E4",
+          "anim": "blurIn",
+          "delay": 430,
+          "effect": "soft"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,208,138,.14)"
+    },
+    {
+      "stage": "sunset-beach",
+      "section": "VERSE 02",
+      "lines": [
+        {
+          "text": "With one turn",
+          "font": "hand",
+          "size": 112,
+          "anim": "fadeUp",
+          "delay": 0,
+          "effect": "gradient",
+          "grad": [
+            "#FFF6E4",
+            "#FFD08A",
+            "#FF9B6A"
+          ]
+        },
+        {
+          "font": "serif",
+          "size": 104,
+          "color": "#FFF6E4",
+          "anim": "blurIn",
+          "delay": 380,
+          "effect": "soft",
+          "parts": [
+            {
+              "text": "your ",
+              "color": "#FFF6E4"
+            },
+            {
+              "text": "day",
+              "color": "#FFD08A"
+            },
+            {
+              "text": " is now",
+              "color": "#FFF6E4"
+            }
+          ]
+        },
+        {
+          "text": "my night",
+          "font": "display",
+          "size": 174,
+          "anim": "hollowIn",
+          "delay": 820,
+          "color": "#C4B5FD"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(140,123,217,.12)"
+    },
+    {
+      "stage": "sunset-beach",
+      "section": "VERSE 02",
+      "lines": [
+        {
+          "text": "We all live",
+          "font": "hand",
+          "size": 124,
+          "anim": "fadeUp",
+          "delay": 0,
+          "effect": "gradient",
+          "grad": [
+            "#FFF6E4",
+            "#FFA2C2",
+            "#FF9D6C"
+          ]
+        },
+        {
+          "text": "sharing the air",
+          "font": "hand",
+          "size": 130,
+          "anim": "blurIn",
+          "delay": 380,
+          "effect": "gradient",
+          "grad": [
+            "#FFF6E4",
+            "#FFD08A",
+            "#FF9B6A"
+          ]
+        },
+        {
+          "text": "that we breathe",
+          "font": "hand",
+          "size": 138,
+          "anim": "scaleIn",
+          "delay": 760,
+          "effect": "keyword",
+          "keywordAccent": "#FF8FB1"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(246,166,193,.12)"
+    },
+    {
+      "stage": "sunset-beach",
+      "section": "CHORUS 02",
+      "lines": [
+        {
+          "text": "'Cause I don't know you",
+          "font": "serif",
+          "size": 122,
+          "color": "#FFF6E4",
+          "anim": "fadeUp",
+          "delay": 0,
+          "effect": "soft"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,208,138,.12)"
+    },
+    {
+      "stage": "sunset-beach",
+      "section": "CHORUS 02",
+      "lines": [
+        {
+          "text": "And you don't know me",
+          "font": "hand",
+          "size": 154,
+          "anim": "blurIn",
+          "delay": 0,
+          "effect": "gradient",
+          "grad": [
+            "#FFF6E4",
+            "#FFA2C2",
+            "#FF9D6C"
+          ]
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,155,106,.14)"
+    },
+    {
+      "stage": "sunset-beach",
+      "section": "CHORUS 02",
+      "lines": [
+        {
+          "text": "It's the same sun rising",
+          "font": "serif",
+          "size": 130,
+          "color": "#FFF6E4",
+          "anim": "scaleIn",
+          "delay": 0,
+          "effect": "soft"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,208,138,.16)"
+    },
+    {
+      "stage": "sunset-beach",
+      "section": "CHORUS 02",
+      "lines": [
+        {
+          "text": "We all just look",
+          "font": "hand",
+          "size": 136,
+          "anim": "fadeUp",
+          "delay": 0,
+          "effect": "gradient",
+          "grad": [
+            "#FFF6E4",
+            "#FFD08A",
+            "#FF9B6A"
+          ]
+        },
+        {
+          "text": "to the sky",
+          "font": "hand",
+          "size": 146,
+          "anim": "blurIn",
+          "delay": 430,
+          "effect": "keyword",
+          "keywordAccent": "#FF8FB1"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(140,123,217,.14)"
+    },
+    {
+      "stage": "sunset-beach",
+      "section": "CHORUS 02",
+      "lines": [
+        {
+          "text": "If we try",
+          "font": "display",
+          "size": 206,
+          "anim": "hollowIn",
+          "delay": 0,
+          "color": "#FFF2B8"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(246,166,193,.14)"
+    },
+    {
+      "stage": "sunset-beach",
+      "section": "CHORUS 02",
+      "lines": [
+        {
+          "text": "We can work it out",
+          "font": "hand",
+          "size": 138,
+          "anim": "fadeUp",
+          "delay": 0,
+          "effect": "gradient",
+          "grad": [
+            "#FFF6E4",
+            "#FFD08A",
+            "#FF9B6A"
+          ]
+        },
+        {
+          "text": "somehow",
+          "font": "hand",
+          "size": 160,
+          "anim": "scaleIn",
+          "delay": 520,
+          "effect": "keyword",
+          "keywordAccent": "#FF8FB1"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,208,138,.14)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "CHORUS 02",
+      "lines": [
+        {
+          "text": "If you don't know me",
+          "font": "serif",
+          "size": 124,
+          "color": "#FFF3DE",
+          "anim": "fadeUp",
+          "delay": 0,
+          "effect": "soft"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(124,243,234,.08)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "CHORUS 02",
+      "lines": [
+        {
+          "text": "And I don't know you",
+          "font": "hand",
+          "size": 154,
+          "anim": "blurIn",
+          "delay": 0,
+          "effect": "gradient",
+          "grad": [
+            "#F2FBFF",
+            "#CCEFFF",
+            "#ACD7F6"
+          ]
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(166,208,241,.10)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "CHORUS 02",
+      "lines": [
+        {
+          "text": "How can we",
+          "font": "serif",
+          "size": 124,
+          "color": "#E0F1FF",
+          "anim": "fadeUp",
+          "delay": 0,
+          "effect": "soft"
+        },
+        {
+          "text": "be fighting",
+          "font": "hand",
+          "size": 166,
+          "anim": "scaleIn",
+          "delay": 430,
+          "effect": "keyword",
+          "keywordAccent": "#8CC9DE",
+          "keywordMain": "#F6FCFF"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(166,208,241,.10)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "CHORUS 02",
+      "lines": [
+        {
+          "text": "We're all connected it's true",
+          "font": "serif",
+          "size": 122,
+          "color": "#FFF3DE",
+          "anim": "scaleIn",
+          "delay": 0,
+          "effect": "soft"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(124,243,234,.08)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "CHORUS 02",
+      "lines": [
+        {
+          "text": "Reaching out",
+          "font": "hand",
+          "size": 196,
+          "anim": "scaleIn",
+          "delay": 0,
+          "effect": "keyword",
+          "keywordAccent": "#8CBCE6",
+          "keywordMain": "#F3FBFF"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,176,103,.12)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "CHORUS 02",
+      "lines": [
+        {
+          "text": "It's only love",
+          "font": "hand",
+          "size": 134,
+          "anim": "fadeUp",
+          "delay": 0,
+          "effect": "gradient",
+          "grad": [
+            "#FFF8E6",
+            "#FFE8B9",
+            "#F5D396"
+          ]
+        },
+        {
+          "text": "that pulls us through",
+          "font": "hand",
+          "size": 140,
+          "anim": "blurIn",
+          "delay": 430,
+          "effect": "gradient",
+          "grad": [
+            "#FFEDC5",
+            "#F6F9F8",
+            "#BBE2FC"
+          ]
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,176,103,.10)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "BRIDGE",
+      "lines": [
+        {
+          "text": "Reaching out,",
+          "font": "hand",
+          "size": 146,
+          "anim": "fadeUp",
+          "delay": 0,
+          "effect": "gradient",
+          "grad": [
+            "#FFF8E6",
+            "#FFE8B9",
+            "#F5D396"
+          ]
+        },
+        {
+          "text": "reaching high",
+          "font": "hand",
+          "size": 158,
+          "anim": "scaleIn",
+          "delay": 520,
+          "effect": "keyword",
+          "keywordAccent": "#E8C383",
+          "keywordMain": "#FFF8E6"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,176,103,.12)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "BRIDGE",
+      "lines": [
+        {
+          "text": "Reaching out",
+          "font": "hand",
+          "size": 204,
+          "anim": "scaleIn",
+          "delay": 0,
+          "effect": "keyword",
+          "keywordAccent": "#E8C383",
+          "keywordMain": "#FFF8E6"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(166,208,241,.14)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "BRIDGE",
+      "lines": [
+        {
+          "font": "serif",
+          "size": 122,
+          "color": "#FFF3DE",
+          "anim": "fadeUp",
+          "delay": 0,
+          "effect": "soft",
+          "parts": [
+            {
+              "text": "Touching ",
+              "color": "#FFF3DE"
+            },
+            {
+              "text": "you",
+              "color": "#FFE1A8"
+            },
+            {
+              "text": ",",
+              "color": "#FFF3DE"
+            }
+          ]
+        },
+        {
+          "parts": [
+            {
+              "text": "touching ",
+              "color": "#FFF3DE"
+            },
+            {
+              "text": "me",
+              "color": "#C4E9FF"
+            }
+          ],
+          "font": "hand",
+          "size": 154,
+          "anim": "scaleIn",
+          "delay": 500,
+          "effect": "keyword",
+          "keywordAccent": "#8CBCE6",
+          "keywordMain": "#F3FBFF"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(104,196,255,.10)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "BRIDGE",
+      "lines": [
+        {
+          "text": "If our arms",
+          "font": "hand",
+          "size": 124,
+          "anim": "fadeUp",
+          "delay": 0,
+          "effect": "gradient",
+          "grad": [
+            "#F2FBFF",
+            "#CCEFFF",
+            "#ACD7F6"
+          ]
+        },
+        {
+          "text": "were reaching out",
+          "font": "serif",
+          "size": 108,
+          "color": "#FFF3DE",
+          "anim": "blurIn",
+          "delay": 420,
+          "effect": "soft"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(124,243,234,.08)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "BRIDGE",
+      "lines": [
+        {
+          "text": "If our words",
+          "font": "hand",
+          "size": 118,
+          "anim": "fadeUp",
+          "delay": 0,
+          "effect": "gradient",
+          "grad": [
+            "#FFF8E6",
+            "#FFE8B9",
+            "#F5D396"
+          ]
+        },
+        {
+          "text": "could only bridge",
+          "font": "serif",
+          "size": 104,
+          "color": "#FFF3DE",
+          "anim": "blurIn",
+          "delay": 400,
+          "effect": "soft"
+        },
+        {
+          "text": "the doubt",
+          "font": "hand",
+          "size": 136,
+          "anim": "scaleIn",
+          "delay": 820,
+          "effect": "gradient",
+          "grad": [
+            "#FFEDC5",
+            "#F6F9F8",
+            "#BBE2FC"
+          ]
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(166,208,241,.08)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "FINAL CHORUS",
+      "lines": [
+        {
+          "text": "'Cause I don't know you",
+          "font": "serif",
+          "size": 124,
+          "color": "#FFF3DE",
+          "anim": "fadeUp",
+          "delay": 0,
+          "effect": "soft"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,176,103,.08)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "FINAL CHORUS",
+      "lines": [
+        {
+          "text": "And you don't know me",
+          "font": "hand",
+          "size": 154,
+          "anim": "blurIn",
+          "delay": 0,
+          "effect": "gradient",
+          "grad": [
+            "#F2FBFF",
+            "#CCEFFF",
+            "#ACD7F6"
+          ]
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(104,196,255,.10)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "FINAL CHORUS",
+      "lines": [
+        {
+          "text": "It's the same sun rising",
+          "font": "serif",
+          "size": 132,
+          "color": "#FFF3DE",
+          "anim": "scaleIn",
+          "delay": 0,
+          "effect": "soft"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,176,103,.12)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "FINAL CHORUS",
+      "lines": [
+        {
+          "text": "We all just look",
+          "font": "hand",
+          "size": 136,
+          "anim": "fadeUp",
+          "delay": 0,
+          "effect": "gradient",
+          "grad": [
+            "#F2FBFF",
+            "#CCEFFF",
+            "#ACD7F6"
+          ]
+        },
+        {
+          "text": "to the sky",
+          "font": "hand",
+          "size": 146,
+          "anim": "blurIn",
+          "delay": 430,
+          "effect": "keyword",
+          "keywordAccent": "#8CBCE6",
+          "keywordMain": "#F3FBFF"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(124,243,234,.08)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "FINAL CHORUS",
+      "lines": [
+        {
+          "text": "If we try",
+          "font": "serif",
+          "size": 144,
+          "color": "#FFF3DE",
+          "anim": "scaleIn",
+          "delay": 0,
+          "effect": "soft"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,246,228,.08)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "FINAL CHORUS",
+      "lines": [
+        {
+          "text": "We can work it out",
+          "font": "hand",
+          "size": 140,
+          "anim": "fadeUp",
+          "delay": 0,
+          "effect": "gradient",
+          "grad": [
+            "#FFF8E6",
+            "#FFE8B9",
+            "#F5D396"
+          ]
+        },
+        {
+          "text": "somehow",
+          "font": "hand",
+          "size": 162,
+          "anim": "scaleIn",
+          "delay": 520,
+          "effect": "keyword",
+          "keywordAccent": "#E8C383",
+          "keywordMain": "#FFF8E6"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,176,103,.10)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "FINAL CHORUS",
+      "lines": [
+        {
+          "text": "If you don't know me",
+          "font": "serif",
+          "size": 124,
+          "color": "#FFF3DE",
+          "anim": "fadeUp",
+          "delay": 0,
+          "effect": "soft"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(124,243,234,.08)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "FINAL CHORUS",
+      "lines": [
+        {
+          "text": "And I don't know you",
+          "font": "hand",
+          "size": 154,
+          "anim": "blurIn",
+          "delay": 0,
+          "effect": "gradient",
+          "grad": [
+            "#FFEDC5",
+            "#F6F9F8",
+            "#BBE2FC"
+          ]
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(166,208,241,.10)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "FINAL CHORUS",
+      "lines": [
+        {
+          "text": "How can we",
+          "font": "serif",
+          "size": 126,
+          "color": "#FFF3DE",
+          "anim": "fadeUp",
+          "delay": 0,
+          "effect": "soft"
+        },
+        {
+          "text": "be fighting",
+          "font": "hand",
+          "size": 172,
+          "anim": "scaleIn",
+          "delay": 430,
+          "effect": "keyword",
+          "keywordAccent": "#E8C383",
+          "keywordMain": "#FFF8E6"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(166,208,241,.12)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "FINAL CHORUS",
+      "lines": [
+        {
+          "text": "We're all connected it's true",
+          "font": "serif",
+          "size": 122,
+          "color": "#FFF3DE",
+          "anim": "scaleIn",
+          "delay": 0,
+          "effect": "soft"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,176,103,.08)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "FINAL CHORUS",
+      "lines": [
+        {
+          "text": "Reaching out",
+          "font": "hand",
+          "size": 206,
+          "anim": "scaleIn",
+          "delay": 0,
+          "effect": "keyword",
+          "keywordAccent": "#8CC9DE",
+          "keywordMain": "#F6FCFF"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(166,208,241,.14)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "FINAL CHORUS",
+      "lines": [
+        {
+          "text": "It's only love",
+          "font": "hand",
+          "size": 134,
+          "anim": "fadeUp",
+          "delay": 0,
+          "effect": "gradient",
+          "grad": [
+            "#FFF8E6",
+            "#FFE8B9",
+            "#F5D396"
+          ]
+        },
+        {
+          "text": "that pulls us through",
+          "font": "hand",
+          "size": 140,
+          "anim": "blurIn",
+          "delay": 430,
+          "effect": "keyword",
+          "keywordAccent": "#8CC9DE",
+          "keywordMain": "#F6FCFF"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,176,103,.10)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "OUTRO",
+      "lines": [
+        {
+          "text": "Reaching out,",
+          "font": "hand",
+          "size": 146,
+          "anim": "fadeUp",
+          "delay": 0,
+          "effect": "gradient",
+          "grad": [
+            "#FFF8E6",
+            "#FFE8B9",
+            "#F5D396"
+          ],
+          "breathe": true
+        },
+        {
+          "text": "reaching high ...",
+          "font": "hand",
+          "size": 158,
+          "anim": "blurIn",
+          "delay": 520,
+          "effect": "keyword",
+          "keywordAccent": "#E8C383",
+          "keywordMain": "#FFF8E6"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,176,103,.10)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "OUTRO",
+      "lines": [
+        {
+          "text": "Reaching out,",
+          "font": "hand",
+          "size": 148,
+          "anim": "fadeUp",
+          "delay": 0,
+          "effect": "gradient",
+          "grad": [
+            "#F2FBFF",
+            "#CCEFFF",
+            "#ACD7F6"
+          ]
+        },
+        {
+          "text": "reaching you ...",
+          "font": "hand",
+          "size": 160,
+          "anim": "blurIn",
+          "delay": 520,
+          "effect": "keyword",
+          "keywordAccent": "#8CBCE6",
+          "keywordMain": "#F3FBFF"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(166,208,241,.10)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "OUTRO",
+      "lines": [
+        {
+          "text": "It's only love",
+          "font": "hand",
+          "size": 134,
+          "anim": "fadeUp",
+          "delay": 0,
+          "effect": "gradient",
+          "grad": [
+            "#FFF8E6",
+            "#FFE8B9",
+            "#F5D396"
+          ]
+        },
+        {
+          "text": "that pulls us through",
+          "font": "hand",
+          "size": 142,
+          "anim": "blurIn",
+          "delay": 440,
+          "effect": "keyword",
+          "keywordAccent": "#8CC9DE",
+          "keywordMain": "#F6FCFF"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,176,103,.10)",
+      "exit": "dissolve",
+      "exitAt": 6200,
+      "exitDur": 3400,
+      "exitAuto": false
+    },
+    {
+      "stage": "night-beach",
+      "section": "CREDITS",
+      "lines": [
+        {
+          "text": "暗夜星空乐队",
+          "font": "serif",
+          "size": 72,
+          "color": "#FFF6E4",
+          "weight": 700,
+          "anim": "scaleIn",
+          "dur": 1000,
+          "effect": "glow",
+          "letterSpacing": 0.18
+        },
+        {
+          "text": "REACH OUT · LIVE",
+          "font": "mono",
+          "size": 26,
+          "color": "#C6E7FC",
+          "weight": 700,
+          "anim": "fadeUp",
+          "delay": 520,
+          "dur": 800,
+          "letterSpacing": 0.34,
+          "effect": "soft"
+        }
+      ],
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(166,208,241,.08)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "CREDITS",
+      "type": "member",
+      "role": "主唱",
+      "name": "陆彦铭",
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(166,208,241,.06)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "CREDITS",
+      "type": "member",
+      "role": "和声 / 化妆",
+      "name": "张轶维",
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,176,103,.06)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "CREDITS",
+      "type": "member",
+      "role": "主音吉他",
+      "name": "朱渊睿",
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(124,243,234,.05)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "CREDITS",
+      "type": "member",
+      "role": "节奏吉他",
+      "name": "殷正彤",
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,176,103,.06)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "CREDITS",
+      "type": "member",
+      "role": "贝斯",
+      "name": "温哲萱",
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(166,208,241,.06)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "CREDITS",
+      "type": "member",
+      "role": "键盘",
+      "name": "乔熙城",
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(124,243,234,.05)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "CREDITS",
+      "type": "member",
+      "role": "鼓手",
+      "name": "何洋",
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,176,103,.06)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "CREDITS",
+      "type": "member",
+      "role": "背景 / 灯光",
+      "name": "宋子恒",
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(166,208,241,.06)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "CREDITS",
+      "type": "thanks",
+      "heading": "SPECIAL THANKS",
+      "subheading": "特别感谢",
+      "names": [
+        "高稷",
+        "赖俊霖",
+        "唐文葎",
+        "陈伽林",
+        "逄芮桐",
+        "霍雨阳",
+        "张靖萱",
+        "陆暄妍",
+        "孟士翔",
+        "吴奕凡",
+        "张嘉倪",
+        "杨尊祺",
+        "沈彦然",
+        "王若涵",
+        "潘薇羽",
+        "陆嵘融",
+        "濮晓斌",
+        "夏嘉雯",
+        "李知远",
+        "崔宸睿",
+        "DIR",
+        "范珞伽妈妈",
+        "沈天禹",
+        "梁西北老师",
+        "季尧吉老师",
+        "陈一仙老师",
+        "陆音超老师",
+        "李梦缘老师",
+        "訾化玥老师",
+        "周敏老师",
+        "褚矗老师",
+        "徐勇老师",
+        "吴子昊老师",
+        "吉莉老师",
+        "赵毅老师",
+        "濮晓粹老师",
+        "朱佳毅老师",
+        "余倩雯老师",
+        "糖豆导演老师"
+      ],
+      "signoff": "Thank you for reaching out",
+      "greeting": "Happy New Year! Wishing you all joy and success in 2027!",
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(255,176,103,.06)",
+      "websiteLabel": "欢迎访问我们的网站",
+      "website": "band.lightsdark.com"
+    }
+  ],
+  "handScale": 1.55
+};
+
+/* ============================================================
+   引擎区
+   ============================================================ */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const app = $('#app');
+const scenesHost = $('#scenes');
+const sceneEls = $$('.scene', scenesHost);
+const lyricsEl = $('#lyrics');
+const washEl = $('#wash');
+const lightLeakEl = $('#lightLeak');
+const STAGE_ORDER = ['day-beach', 'holo-pastel', 'sunset-beach', 'night-beach'];
+const FONT_METRICS = {
+  hand:{ lineHeight:0.84, letterSpacing:.012, gap:0.09 },
+  display:{ lineHeight:1.18, letterSpacing:.012, gap:.20 },
+  serif:{ lineHeight:1.30, letterSpacing:.02, gap:.18 },
+  sans:{ lineHeight:1.34, letterSpacing:.02, gap:.20 },
+  mono:{ lineHeight:1.32, letterSpacing:.02, gap:.20 }
+};
+
+const SLIDE_DEFAULTS = {
+  rotate:0, offsetX:0, offsetY:0, align:'center', vAlign:'middle',
+  anim:'fadeUp', dur:900, wash:'', exitAuto:true
+};
+const LINE_DEFAULTS = {
+  font:'serif', size:100, color:'#FFF6E4', weight:null, anim:'fadeUp',
+  dur:900, delay:0, charDelay:32, letterSpacing:.01,
+  effect:'soft', breathe:false, upper:false
+};
+
+let W = window.innerWidth;
+let H = window.innerHeight;
+let DPR = 1;
+let current = 0;
+let activeSlide = null;
+let activeBox = null;
+let activeLines = [];
+let washTimer = 0;
+let resizeTimer = 0;
+const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+let reduceMotion = motionQuery.matches;
+
+function normalizeSlide(raw){
+  const s = Object.assign({}, SLIDE_DEFAULTS, raw || {});
+  s.lines = Array.isArray(raw && raw.lines) ? raw.lines : [];
+  return s;
+}
+
+function lineText(line){
+  if (!line) return '';
+  if (Array.isArray(line.parts) && line.parts.length){
+    return line.parts.map(p => p.text || '').join('');
+  }
+  return line.text || '';
+}
+
+/* ============================================================
+   Canvas 背景引擎
+   ============================================================ */
+function mulberry32(seed){
+  return function(){
+    let t = seed += 0x6D2B79F5;
+    t = Math.imul(t ^ t >>> 15, t | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+const rand = mulberry32(0x5EED2026);
+
+const clouds = Array.from({ length:11 }, () => ({
+  x:rand(), y:.055 + rand()*.34, s:.55 + rand()*.95,
+  speed:2.5 + rand()*7.5, alpha:.34 + rand()*.52, variant:Math.floor(rand()*3)
+}));
+const waves = Array.from({ length:78 }, () => ({
+  x:rand(), y:rand(), len:.018 + rand()*.085, speed:3 + rand()*13,
+  phase:rand()*Math.PI*2, alpha:.05 + rand()*.16
+}));
+const sandDots = Array.from({ length:130 }, () => ({
+  x:rand(), y:.77 + rand()*.23, r:.4 + rand()*1.5, a:.05 + rand()*.13
+}));
+const holoBokeh = Array.from({ length:24 }, () => ({
+  x:rand(), y:rand(), r:.012 + rand()*.055, speed:.15 + rand()*.45,
+  phase:rand()*Math.PI*2, hue:Math.floor(rand()*4)
+}));
+const stars = Array.from({ length:145 }, () => ({
+  x:rand(), y:rand()*.58, r:.35 + rand()*1.25,
+  phase:rand()*Math.PI*2, speed:.35 + rand()*.9, a:.18 + rand()*.62
+}));
+const cityLights = Array.from({ length:86 }, () => ({
+  x:rand(), y:.525 + rand()*.075, r:.7 + rand()*2.4,
+  phase:rand()*Math.PI*2, speed:.25 + rand()*.75,
+  warm:rand() > .22, a:.28 + rand()*.62
+}));
+const nightBokeh = Array.from({ length:18 }, () => ({
+  x:rand(), y:.50 + rand()*.19, r:.006 + rand()*.019,
+  phase:rand()*Math.PI*2, speed:.12 + rand()*.35
+}));
+
+const canvasStates = sceneEls.map((el, i) => ({
+  el, canvas:el.querySelector('canvas'), photo:el.querySelector('.scene-photo'),
+  ctx:el.querySelector('canvas').getContext('2d'), drawUntil:0, index:i
+}));
+
+function makeCloud(warm, seed){
+  const r = mulberry32(seed);
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 256;
+  const x = c.getContext('2d');
+  const puffs = [
+    [118,150,92],[190,112,108],[274,96,124],[356,122,105],[422,158,78],[260,166,120]
+  ];
+  puffs.forEach((p, i) => {
+    const px = p[0] + (r()-.5)*18;
+    const py = p[1] + (r()-.5)*14;
+    const pr = p[2] * (.88 + r()*.22);
+    const g = x.createRadialGradient(px-pr*.18,py-pr*.22,pr*.05,px,py,pr);
+    if (warm){
+      g.addColorStop(0,'rgba(255,240,229,.96)');
+      g.addColorStop(.46,'rgba(255,214,207,.82)');
+      g.addColorStop(1,'rgba(246,166,193,0)');
+    } else {
+      g.addColorStop(0,'rgba(255,255,255,.98)');
+      g.addColorStop(.48,'rgba(255,253,245,.88)');
+      g.addColorStop(1,'rgba(255,253,245,0)');
+    }
+    x.fillStyle = g;
+    x.beginPath(); x.arc(px,py,pr,0,Math.PI*2); x.fill();
+  });
+  return c;
+}
+
+function makeRainbow(){
+  const c = document.createElement('canvas');
+  c.width = 720; c.height = 360;
+  const x = c.getContext('2d');
+  const colors = ['#FF8FB1','#FFB07A','#FFF2B8','#7CF3EA','#68C4FF','#8C7BD9'];
+  x.lineCap = 'round';
+  colors.forEach((color, i) => {
+    x.beginPath();
+    x.strokeStyle = color;
+    x.globalAlpha = .42;
+    x.lineWidth = 15;
+    x.shadowColor = color;
+    x.shadowBlur = 10;
+    x.arc(360,350,298-i*16,Math.PI,Math.PI*2);
+    x.stroke();
+  });
+  return c;
+}
+
+const cloudSprites = [makeCloud(false,11),makeCloud(false,29),makeCloud(false,47)];
+const rainbowSprite = makeRainbow();
+
+function resizeCanvases(){
+  W = window.innerWidth;
+  H = window.innerHeight;
+  // The canvas is only a backdrop until the original scene photos load.
+  DPR = Math.min(window.devicePixelRatio || 1, 1.5, 1700/Math.max(W,H));
+  canvasStates.forEach(state => {
+    if (state.el.classList.contains('has-photo')) return;
+    state.canvas.width = Math.max(1, Math.floor(W * DPR));
+    state.canvas.height = Math.max(1, Math.floor(H * DPR));
+    state.ctx.setTransform(DPR,0,0,DPR,0,0);
+  });
+  drawStatic();
+}
+
+function drawBlob(ctx, x, y, r, color){
+  const g = ctx.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,color);
+  g.addColorStop(.48,color.replace(/[\d.]+\)$/, '.22)'));
+  g.addColorStop(1,color.replace(/[\d.]+\)$/, '0)'));
+  ctx.fillStyle = g;
+  ctx.fillRect(x-r,y-r,r*2,r*2);
+}
+
+function drawCloudLayer(ctx, t, alphaScale = 1){
+  const sprites = cloudSprites;
+  clouds.forEach((c, i) => {
+    const cw = 380 * c.s * clamp(W/1600,.55,1.5);
+    const ch = cw * .5;
+    const span = W + cw + 240;
+    const x = ((c.x * span + t * c.speed) % span) - cw - 120;
+    const y = c.y * H + Math.sin(t*.05 + i) * H * .006;
+    ctx.globalAlpha = c.alpha * alphaScale;
+    ctx.drawImage(sprites[c.variant], x, y, cw, ch);
+  });
+  ctx.globalAlpha = 1;
+}
+
+function drawWaveField(ctx, t, horizon, topColor, bottomColor, strength = 1){
+  const sea = ctx.createLinearGradient(0,horizon,0,H*.79);
+  sea.addColorStop(0,topColor);
+  sea.addColorStop(1,bottomColor);
+  ctx.fillStyle = sea;
+  ctx.fillRect(0,horizon,W,H*.79-horizon);
+  ctx.save();
+  ctx.lineCap = 'round';
+  waves.forEach(w => {
+    const y = horizon + (H*.79-horizon) * w.y;
+    const len = w.len * W;
+    const x = ((w.x * (W+len) + t*w.speed) % (W+len)) - len;
+    const pulse = .55 + .45*Math.sin(t*.55 + w.phase);
+    ctx.strokeStyle = `rgba(255,255,255,${w.alpha*pulse*strength})`;
+    ctx.lineWidth = .7 + w.y*1.5;
+    ctx.beginPath();
+    ctx.moveTo(x,y);
+    ctx.quadraticCurveTo(x+len*.5,y+Math.sin(t*.3+w.phase)*1.8,x+len,y);
+    ctx.stroke();
+  });
+  ctx.restore();
+  const glint = ctx.createLinearGradient(0,horizon,0,horizon+30);
+  glint.addColorStop(0,'rgba(255,255,255,.24)');
+  glint.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle = glint;
+  ctx.fillRect(0,horizon,W,30);
+}
+
+function drawSand(ctx, top, colorA, colorB, dotColor = '255,255,255'){
+  const sand = ctx.createLinearGradient(0,top,0,H);
+  sand.addColorStop(0,colorA);
+  sand.addColorStop(1,colorB);
+  ctx.fillStyle = sand;
+  ctx.beginPath();
+  ctx.moveTo(0,top+H*.012);
+  ctx.bezierCurveTo(W*.28,top-H*.012,W*.62,top+H*.02,W,top-H*.004);
+  ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = `rgba(${dotColor},1)`;
+  sandDots.forEach(d => {
+    ctx.globalAlpha = d.a;
+    ctx.beginPath();
+    ctx.arc(d.x*W,top + d.y*(H-top),d.r,0,Math.PI*2);
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+}
+
+function drawTowel(ctx, x, y, s){
+  ctx.save();
+  ctx.translate(x,y); ctx.rotate(-.16); ctx.scale(s,s);
+  ctx.fillStyle = 'rgba(92,48,60,.14)';
+  ctx.beginPath(); ctx.ellipse(8,18,92,26,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#F6A6C1';
+  ctx.fillRect(-82,-42,164,84);
+  ctx.fillStyle = 'rgba(255,253,245,.72)';
+  for (let i=-70;i<82;i+=28) ctx.fillRect(i,-42,10,84);
+  ctx.strokeStyle = 'rgba(255,253,245,.55)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(-82,-42,164,84);
+  ctx.restore();
+}
+
+function drawBeachBall(ctx, x, y, r){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.fillStyle = 'rgba(83,48,28,.14)';
+  ctx.beginPath(); ctx.ellipse(4,r*.85,r*1.1,r*.28,0,0,Math.PI*2); ctx.fill();
+  const colors = ['#FFFDF5','#FF8FB1','#68C4FF','#FFF2B8'];
+  for (let i=0;i<4;i++){
+    ctx.fillStyle = colors[i];
+    ctx.beginPath();
+    ctx.moveTo(0,0);
+    ctx.arc(0,0,r,i*Math.PI/2,(i+1)*Math.PI/2);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.fillStyle = '#FFFDF5';
+  ctx.beginPath(); ctx.arc(-r*.22,-r*.24,r*.16,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+
+function drawChair(ctx, x, y, s, flip, palette = {}){
+  const p = Object.assign({
+    main:'#18B5B5', light:'#49D7D0', dark:'#0B6F78', edge:'rgba(255,246,228,.34)', shadow:'rgba(0,0,0,.22)'
+  }, palette);
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.scale((flip ? -1 : 1) * s, s);
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.fillStyle = p.shadow;
+  ctx.beginPath(); ctx.ellipse(0,4,92,17,0,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle = p.dark; ctx.lineWidth = 11;
+  ctx.beginPath();
+  ctx.moveTo(-54,-42); ctx.lineTo(-70,0);
+  ctx.moveTo(54,-42); ctx.lineTo(72,0);
+  ctx.moveTo(-38,-96); ctx.lineTo(-46,-30);
+  ctx.moveTo(40,-96); ctx.lineTo(48,-30);
+  ctx.stroke();
+  ctx.fillStyle = p.main;
+  ctx.beginPath();
+  ctx.moveTo(-66,-190); ctx.lineTo(-42,-198); ctx.lineTo(-28,-82);
+  ctx.lineTo(58,-82); ctx.lineTo(45,-198); ctx.lineTo(67,-190);
+  ctx.lineTo(76,-64); ctx.lineTo(-76,-64); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = p.light; ctx.lineWidth = 3; ctx.globalAlpha = .62;
+  ctx.beginPath(); ctx.moveTo(-59,-183); ctx.lineTo(-36,-187); ctx.lineTo(-24,-75); ctx.stroke();
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = p.dark; ctx.lineWidth = 4; ctx.globalAlpha = .55;
+  for (let i=0;i<4;i++){
+    const yy = -164 + i*22;
+    ctx.beginPath(); ctx.moveTo(-48+i*3,yy); ctx.lineTo(50-i*3,yy); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = p.main;
+  ctx.beginPath();
+  ctx.moveTo(-58,-84); ctx.lineTo(58,-84); ctx.lineTo(78,-38); ctx.lineTo(-76,-38); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = p.dark; ctx.lineWidth = 10;
+  ctx.beginPath();
+  ctx.moveTo(-61,-108); ctx.lineTo(-78,-62);
+  ctx.moveTo(61,-108); ctx.lineTo(78,-62);
+  ctx.stroke();
+  ctx.strokeStyle = p.edge; ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-70,-184); ctx.lineTo(-70,-68);
+  ctx.moveTo(69,-184); ctx.lineTo(70,-68);
+  ctx.moveTo(-69,-39); ctx.lineTo(70,-39);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawTable(ctx, x, y, s){
+  ctx.save();
+  ctx.translate(x,y); ctx.scale(s,s);
+  ctx.fillStyle = 'rgba(0,0,0,.22)';
+  ctx.beginPath(); ctx.ellipse(0,5,70,14,0,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,246,228,.62)'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(0,-48); ctx.lineTo(0,-5); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,246,228,.38)'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(-36,-3); ctx.lineTo(0,-12); ctx.lineTo(36,-3); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,246,228,.82)';
+  ctx.beginPath(); ctx.ellipse(0,-53,58,14,0,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.58)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.ellipse(0,-57,58,14,0,0,Math.PI*2); ctx.stroke();
+  [-24,24].forEach((dx,i) => {
+    ctx.fillStyle = 'rgba(210,242,245,.26)';
+    ctx.strokeStyle = 'rgba(255,246,228,.62)'; ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(dx-9,-84); ctx.lineTo(dx+9,-84); ctx.lineTo(dx+7,-58); ctx.lineTo(dx-7,-58); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = i ? '#FF8FB1' : '#FFD08A'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(dx+2,-83); ctx.lineTo(dx+8,-110); ctx.stroke();
+  });
+  ctx.restore();
+}
+
+function drawStringLights(ctx, t){
+  const x0 = W*.03, x1 = W*.97, y0 = H*.075, sag = H*.085;
+  ctx.strokeStyle = 'rgba(255,246,228,.18)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(x0,y0); ctx.quadraticCurveTo(W*.5,y0+sag*2,x1,y0); ctx.stroke();
+  for (let i=1;i<15;i++){
+    const q = i/15;
+    const x = (1-q)*(1-q)*x0 + 2*(1-q)*q*W*.5 + q*q*x1;
+    const y = (1-q)*(1-q)*y0 + 2*(1-q)*q*(y0+sag*2) + q*q*y0 + 7;
+    const pulse = .55 + .45*Math.sin(t*.65 + i*1.7);
+    const g = ctx.createRadialGradient(x,y,0,x,y,13);
+    g.addColorStop(0,`rgba(255,205,135,${.42*pulse})`);
+    g.addColorStop(1,'rgba(255,176,103,0)');
+    ctx.fillStyle = g; ctx.fillRect(x-13,y-13,26,26);
+    ctx.fillStyle = `rgba(255,225,171,${.72*pulse})`;
+    ctx.beginPath(); ctx.arc(x,y,1.8,0,Math.PI*2); ctx.fill();
+  }
+}
+
+function drawDay(ctx, t){
+  const horizon = H*.56;
+  const sky = ctx.createLinearGradient(0,0,0,horizon);
+  sky.addColorStop(0,'#1E78FF'); sky.addColorStop(.58,'#4FAEFF'); sky.addColorStop(1,'#A8DEFF');
+  ctx.fillStyle = sky; ctx.fillRect(0,0,W,H);
+
+  const sunX = W*.79 + Math.sin(t*.035)*W*.012;
+  const sunY = H*.18;
+  const sunGlow = ctx.createRadialGradient(sunX,sunY,0,sunX,sunY,W*.38);
+  sunGlow.addColorStop(0,'rgba(255,244,196,.54)');
+  sunGlow.addColorStop(.32,'rgba(255,244,196,.16)');
+  sunGlow.addColorStop(1,'rgba(255,244,196,0)');
+  ctx.fillStyle = sunGlow; ctx.fillRect(0,0,W,horizon);
+
+  drawCloudLayer(ctx,t);
+
+  const rw = W*.55, rh = rw*.5;
+  ctx.save();
+  ctx.globalAlpha = .20;
+  ctx.drawImage(rainbowSprite,W*.37 + Math.sin(t*.028)*W*.035,H*.105,rw,rh);
+  ctx.restore();
+
+  drawWaveField(ctx,t,horizon,'#2C9BEF','#1768C7',1);
+  drawSand(ctx,H*.775,'#FFE2A8','#D6A36A','255,244,214');
+
+  const sweepX = ((t*.018)%1.4-.2)*W;
+  const glare = ctx.createRadialGradient(sweepX,H*.24,0,sweepX,H*.24,W*.34);
+  glare.addColorStop(0,'rgba(255,255,255,.13)');
+  glare.addColorStop(.4,'rgba(255,214,174,.05)');
+  glare.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.save(); ctx.globalCompositeOperation='screen'; ctx.fillStyle=glare; ctx.fillRect(0,0,W,H*.7); ctx.restore();
+
+  const propScale = clamp(W/1600,.58,1.45);
+  drawTowel(ctx,W*.105,H*.875,propScale*.86);
+  drawBeachBall(ctx,W*.235,H*.905,15*propScale);
+  drawChair(ctx,W*.875,H*.955,propScale*.88,true,{
+    main:'#E9C98E',light:'#FFF2B8',dark:'#A8784E',edge:'rgba(255,253,245,.42)',shadow:'rgba(91,54,35,.18)'
+  });
+}
+
+function drawHolo(ctx, t){
+  const base = ctx.createLinearGradient(0,0,W,H);
+  base.addColorStop(0,'#FF9FC5'); base.addColorStop(.38,'#FFC4D6');
+  base.addColorStop(.68,'#9BD8FF'); base.addColorStop(1,'#7CF3EA');
+  ctx.fillStyle = base; ctx.fillRect(0,0,W,H);
+
+  ctx.save(); ctx.globalCompositeOperation='screen';
+  drawBlob(ctx,W*(.18+.075*Math.sin(t*.075)),H*(.28+.05*Math.cos(t*.06)),W*.42,'rgba(255,143,177,.62)');
+  drawBlob(ctx,W*(.78+.06*Math.cos(t*.052)),H*(.20+.07*Math.sin(t*.07)),W*.40,'rgba(104,196,255,.58)');
+  drawBlob(ctx,W*(.52+.09*Math.sin(t*.043)),H*(.78+.04*Math.cos(t*.08)),W*.44,'rgba(124,243,234,.50)');
+  drawBlob(ctx,W*(.88+.04*Math.sin(t*.06)),H*(.66+.06*Math.cos(t*.045)),W*.34,'rgba(140,123,217,.42)');
+  drawBlob(ctx,W*(.10+.05*Math.cos(t*.05)),H*(.82+.03*Math.sin(t*.06)),W*.30,'rgba(255,176,122,.38)');
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(W*.5,H*.5); ctx.rotate(-.16 + Math.sin(t*.025)*.02);
+  for (let i=0;i<4;i++){
+    const bw = W*(.34+i*.08), bh = H*(.08+i*.025);
+    const g = ctx.createLinearGradient(-bw/2,0,bw/2,0);
+    g.addColorStop(0,'rgba(255,255,255,0)');
+    g.addColorStop(.5,i%2 ? 'rgba(255,255,255,.13)' : 'rgba(104,196,255,.12)');
+    g.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(-bw/2,-H*.32+i*H*.17,bw,bh);
+  }
+  ctx.restore();
+
+  const seaY = H*.76;
+  const sea = ctx.createLinearGradient(0,seaY,0,H);
+  sea.addColorStop(0,'rgba(92,184,255,.20)'); sea.addColorStop(1,'rgba(24,181,181,.24)');
+  ctx.fillStyle = sea; ctx.fillRect(0,seaY,W,H-seaY);
+  ctx.strokeStyle = 'rgba(255,255,255,.24)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0,seaY); ctx.lineTo(W,seaY); ctx.stroke();
+
+  const bokehColors = ['255,143,177','104,196,255','124,243,234','255,246,228'];
+  holoBokeh.forEach((b,i) => {
+    const x = (b.x*W + Math.sin(t*b.speed+b.phase)*W*.035 + W) % W;
+    const y = b.y*H + Math.cos(t*b.speed*.7+b.phase)*H*.025;
+    const r = b.r * Math.min(W,H);
+    const g = ctx.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,`rgba(${bokehColors[b.hue]},.24)`);
+    g.addColorStop(.55,`rgba(${bokehColors[b.hue]},.08)`);
+    g.addColorStop(1,`rgba(${bokehColors[b.hue]},0)`);
+    ctx.fillStyle = g; ctx.fillRect(x-r,y-r,r*2,r*2);
+    if (i%5===0){
+      ctx.strokeStyle = 'rgba(255,255,255,.34)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x-5,y); ctx.lineTo(x+5,y); ctx.moveTo(x,y-5); ctx.lineTo(x,y+5); ctx.stroke();
+    }
+  });
+}
+
+function drawNight(ctx, t){
+  const horizon = H*.555;
+  const sky = ctx.createLinearGradient(0,0,0,horizon);
+  sky.addColorStop(0,'#0C1524'); sky.addColorStop(.62,'#182842'); sky.addColorStop(1,'#28435F');
+  ctx.fillStyle = sky; ctx.fillRect(0,0,W,H);
+
+  stars.forEach(st => {
+    const tw = .45 + .55*Math.sin(t*st.speed+st.phase);
+    ctx.fillStyle = `rgba(255,246,228,${st.a*tw})`;
+    ctx.beginPath(); ctx.arc(st.x*W,st.y*H,st.r,0,Math.PI*2); ctx.fill();
+  });
+
+  const moonX = W*.79, moonY = H*.155;
+  const moonGlow = ctx.createRadialGradient(moonX,moonY,0,moonX,moonY,H*.11);
+  moonGlow.addColorStop(0,'rgba(255,246,228,.16)'); moonGlow.addColorStop(1,'rgba(255,246,228,0)');
+  ctx.fillStyle = moonGlow; ctx.fillRect(moonX-H*.11,moonY-H*.11,H*.22,H*.22);
+  ctx.fillStyle = 'rgba(255,246,228,.62)';
+  ctx.beginPath(); ctx.arc(moonX,moonY,H*.018,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#132238';
+  ctx.beginPath(); ctx.arc(moonX+H*.007,moonY-H*.005,H*.017,0,Math.PI*2); ctx.fill();
+
+  drawStringLights(ctx,t);
+
+  const haze = ctx.createLinearGradient(0,horizon-H*.08,0,horizon+H*.04);
+  haze.addColorStop(0,'rgba(255,176,103,0)');
+  haze.addColorStop(.72,'rgba(255,176,103,.08)');
+  haze.addColorStop(1,'rgba(255,176,103,0)');
+  ctx.fillStyle = haze; ctx.fillRect(0,horizon-H*.08,W,H*.12);
+
+  cityLights.forEach((l,i) => {
+    const pulse = .58 + .42*Math.sin(t*l.speed+l.phase);
+    const x = l.x*W, y = l.y*H;
+    const color = l.warm ? '255,176,103' : '124,243,234';
+    const r = l.r*2.8;
+    const g = ctx.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,`rgba(${color},${l.a*pulse*.52})`);
+    g.addColorStop(1,`rgba(${color},0)`);
+    ctx.fillStyle = g; ctx.fillRect(x-r,y-r,r*2,r*2);
+    ctx.fillStyle = `rgba(${color},${l.a*pulse})`;
+    ctx.fillRect(x,y,l.r*1.4,l.r*.72);
+    if (i%3===0){
+      const len = 12 + l.r*13;
+      const ref = ctx.createLinearGradient(0,y,0,y+len);
+      ref.addColorStop(0,`rgba(${color},${l.a*pulse*.22})`);
+      ref.addColorStop(1,`rgba(${color},0)`);
+      ctx.fillStyle = ref; ctx.fillRect(x-l.r*.4,y,l.r*.8,len);
+    }
+  });
+
+  drawWaveField(ctx,t,horizon,'#1B3A5C','#10283F',.55);
+  nightBokeh.forEach(b => {
+    const x = b.x*W + Math.sin(t*b.speed+b.phase)*W*.012;
+    const y = b.y*H;
+    const r = b.r*Math.min(W,H);
+    const g = ctx.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,'rgba(255,176,103,.15)'); g.addColorStop(1,'rgba(255,176,103,0)');
+    ctx.fillStyle = g; ctx.fillRect(x-r,y-r,r*2,r*2);
+  });
+
+  drawSand(ctx,H*.80,'#302A31','#121925','255,214,170');
+  const s = clamp(W/1600,.58,1.45);
+  drawChair(ctx,W*.135,H*.985,s*1.02,false);
+  drawChair(ctx,W*.865,H*.985,s*1.02,true);
+  drawTable(ctx,W*.5,H*.965,s*.82);
+
+  const footGlow = ctx.createRadialGradient(W*.5,H*.94,0,W*.5,H*.94,W*.24);
+  footGlow.addColorStop(0,'rgba(255,176,103,.06)'); footGlow.addColorStop(1,'rgba(255,176,103,0)');
+  ctx.fillStyle = footGlow; ctx.fillRect(W*.26,H*.76,W*.48,H*.24);
+}
+
+// The original third cue reuses 1.jpg. Use the same daylight fallback too.
+const sceneDrawers = [drawDay,drawHolo,drawDay,drawNight];
+let rafId = 0;
+let lastFrameAt = 0;
+
+function drawScene(index, t){
+  const state = canvasStates[index];
+  if (!state || state.el.classList.contains('has-photo')) return;
+  state.ctx.save();
+  state.ctx.clearRect(0,0,W,H);
+  sceneDrawers[index](state.ctx,t);
+  state.ctx.restore();
+}
+
+function drawStatic(){
+  const idx = STAGE_ORDER.indexOf(document.body.dataset.stage || 'day-beach');
+  drawScene(Math.max(0,idx), performance.now()/1000);
+}
+
+function prewarmScenes(){
+  sceneDrawers.forEach((drawer,i) => drawScene(i,0));
+}
+
+function backgroundFrame(now){
+  rafId = requestAnimationFrame(backgroundFrame);
+  if (reduceMotion || document.hidden || document.body.classList.contains('paused')) return;
+  if (now - lastFrameAt < 1000/30) return;
+  lastFrameAt = now;
+  const t = now/1000;
+  canvasStates.forEach((state,i) => {
+    if (state.el.classList.contains('is-active') || now < state.drawUntil) drawScene(i,t);
+  });
+}
+
+function syncMotion(){
+  if (reduceMotion || canvasStates.every(s => s.el.classList.contains('has-photo'))){
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = 0;
+    drawStatic();
+  } else if (!rafId){
+    lastFrameAt = 0;
+    rafId = requestAnimationFrame(backgroundFrame);
+  }
+}
+
+function setStage(stage){
+  const safeStage = STAGE_ORDER.includes(stage) ? stage : 'day-beach';
+  const now = performance.now();
+  canvasStates.forEach((state,i) => {
+    const isTarget = STAGE_ORDER[i] === safeStage;
+    const wasActive = state.el.classList.contains('is-active');
+    state.el.classList.toggle('is-active',isTarget);
+    if (isTarget || wasActive) state.drawUntil = now + CONFIG.transitionMs + 250;
+  });
+  document.body.dataset.stage = safeStage;
+  void scenesHost.offsetWidth;
+  if (reduceMotion) drawStatic();
+}
+
+function loadBackgrounds(){
+  const stageByKey = { day:'day-beach', holo:'holo-pastel', sunset:'sunset-beach', night:'night-beach' };
+  Object.entries(CONFIG.backgrounds || {}).forEach(([key,path]) => {
+    if (!path) return;
+    const stage = stageByKey[key];
+    const state = canvasStates[STAGE_ORDER.indexOf(stage)];
+    if (!state) return;
+    const img = new Image();
+    img.onload = () => {
+      state.photo.style.backgroundImage = `url(${JSON.stringify(path)})`;
+      state.el.classList.add('has-photo');
+      if(stage==='day-beach') mountDayBeach(state.photo);
+      syncMotion();
+      setTimeout(() => {
+        state.canvas.width = state.canvas.height = 1;
+      }, 1250);
+    };
+    img.onerror = () => { /* 缺图保留程序化场景 */ };
+    img.src = path;
+  });
+}
+
+/* ============================================================
+   文字渲染与动画
+   ============================================================ */
+const CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/;
+const CJK_OPEN = new Set(Array.from('（《【「『〈〔［｛“‘'));
+const CJK_CLOSE = new Set(Array.from('，。！？；：、）》】」』〉〕］｝”’…—,.!?;:%)]}'));
+
+function cjkUnits(token){
+  const units = [];
+  let opening = '';
+  Array.from(token).forEach(ch => {
+    if (CJK_OPEN.has(ch)){
+      opening += ch;
+      return;
+    }
+    if (opening){
+      units.push(opening + ch);
+      opening = '';
+    } else if (CJK_CLOSE.has(ch) && units.length){
+      units[units.length - 1] += ch;
+    } else {
+      units.push(ch);
+    }
+  });
+  if (opening) units.push(opening);
+  return units;
+}
+
+function appendSplitText(container, text, words, chars){
+  String(text).split(/(\s+)/).forEach(token => {
+    if (!token) return;
+    if (/^\s+$/.test(token)){
+      container.appendChild(document.createTextNode(token));
+      return;
+    }
+    const isCJK = CJK_RE.test(token);
+    (isCJK ? cjkUnits(token) : [token]).forEach(fragment => {
+      const word = document.createElement('span');
+      word.className = isCJK ? 'word cjk-unit' : 'word';
+      Array.from(fragment).forEach(ch => {
+        const c = document.createElement('span');
+        c.className = 'ch';
+        c.textContent = ch;
+        word.appendChild(c);
+        chars.push(c);
+      });
+      container.appendChild(word);
+      words.push(word);
+    });
+  });
+}
+
+function populateLine(el, L, split){
+  const words = [], chars = [];
+  const parts = Array.isArray(L.parts) && L.parts.length ? L.parts : [{ text:L.text || '', color:L.color }];
+  parts.forEach(part => {
+    const span = document.createElement('span');
+    span.className = 'part';
+    if (part.color) span.style.color = part.color;
+    if (split) appendSplitText(span,part.text || '',words,chars);
+    else span.textContent = part.text || '';
+    el.appendChild(span);
+  });
+  return { words, chars };
+}
+
+function applyHollowEffect(el, L){
+  el.classList.add('fx-hollow');
+  el.style.setProperty('--hollow-main',L.color || '#FFFDF5');
+}
+
+function applyKeywordEffect(el, L, text){
+  el.classList.add('fx-keyword');
+  el.dataset.text = text;
+  el.style.fontWeight = '400';
+  el.style.setProperty('--kw-main',L.keywordMain || '#FFF6E4');
+  el.style.setProperty('--kw-accent',L.keywordAccent || '#FF8FB1');
+  const accent = String(L.keywordAccent || '').toLowerCase();
+  const coolGlow = ['#4aaeff','#68c4ff','#6b95c9','#5f8fcb','#8cc9de','#8cbce6'].includes(accent);
+  el.style.setProperty('--kw-glow',coolGlow ? 'rgba(132,188,255,.30)' : 'rgba(255,228,184,.30)');
+}
+
+function applyEffect(el, L, text){
+  if ((L.font || 'serif') === 'display'){
+    applyHollowEffect(el,L);
+    return;
+  }
+  const effect = L.effect || 'soft';
+  if (effect === 'keyword'){
+    applyKeywordEffect(el,L,text);
+    return;
+  }
+  el.style.color = L.color;
+  if (effect === 'gradient'){
+    el.classList.add('fx-gradient');
+    el.dataset.text = text;
+    el.style.setProperty('--g1',L.grad && L.grad[0] ? L.grad[0] : '#FFF2B8');
+    el.style.setProperty('--g2',L.grad && L.grad[1] ? L.grad[1] : '#FF8FB1');
+    el.style.setProperty('--g3',L.grad && L.grad[2] ? L.grad[2] : '#68C4FF');
+  } else if (effect === 'glow'){
+    el.classList.add('fx-glow');
+  } else {
+    el.classList.add('fx-soft');
+  }
+}
+
+const WHOLE_ANIMS = new Set(['fadeUp','blurIn','scaleIn','slamIn','hollowIn','misprintIn','extrudeIn']);
+
+function buildLine(el, L, s){
+  const requestedMode = L.anim || s.anim || 'fadeUp';
+  const mode = el.classList.contains('fx-hollow') && requestedMode !== 'none' ? 'hollowIn' : requestedMode;
+  const baseDur = L.dur != null ? L.dur : (s.dur || 900);
+  const dur = Math.round(baseDur * (s.stage === 'night-beach' ? 1.35 : 1.12));
+  const delay = L.delay || 0;
+  const text = lineText(L);
+
+  if (reduceMotion || mode === 'none'){
+    populateLine(el,L,false);
+    return;
+  }
+
+  if (mode === 'highlight'){
+    const { chars } = populateLine(el,L,true);
+    el.classList.add('fx-karaoke');
+    el.style.setProperty('--base-color',L.color || '#FFF6E4');
+    el.style.setProperty('--highlight',L.highlightColor || '#FFB067');
+    const total = L.highlightDur || 3400;
+    const step = chars.length > 1 ? total/(chars.length-1) : 0;
+    chars.forEach((c,i) => {
+      if (c.animate){
+        c.animate([{color:L.color || '#FFF6E4'},{color:L.highlightColor || '#FFB067'}],{
+          duration:280, delay:delay + i*step, fill:'both', easing:'ease-out'
+        });
+      } else {
+        c.style.transition = `color 280ms ease ${delay+i*step}ms`;
+        requestAnimationFrame(() => c.classList.add('is-lit'));
+      }
+    });
+    return;
+  }
+
+  if (mode === 'writeIn' || mode === 'typewriter' || mode === 'popWord'){
+    const { words, chars } = populateLine(el,L,true);
+    if (el.classList.contains('fx-gradient')){
+      el.classList.remove('fx-gradient');
+      el.classList.add('fx-gradient-split');
+    }
+    if (mode === 'writeIn'){
+      const cd = L.charDelay || 32;
+      chars.forEach((c,i) => {
+        c.style.animation = `writeChar 880ms cubic-bezier(.22,.7,.25,1) ${delay+i*cd}ms backwards`;
+      });
+    } else if (mode === 'typewriter'){
+      const cd = L.charDelay || 32;
+      chars.forEach((c,i) => {
+        c.style.animation = `typeChar 1ms linear ${delay+i*cd}ms backwards`;
+      });
+    } else {
+      const step = L.wordDelay || Math.min(150,dur/Math.max(words.length,1));
+      words.forEach((word,i) => {
+        word.style.animation = `popWord ${dur}ms cubic-bezier(.22,.7,.25,1) ${delay+i*step}ms backwards`;
+      });
+    }
+    return;
+  }
+
+  populateLine(el,L,false);
+  const safeMode = WHOLE_ANIMS.has(mode) ? mode : 'fadeUp';
+  el.style.setProperty('--dur',dur+'ms');
+  el.style.setProperty('--delay',delay+'ms');
+  el.classList.add('anim-'+safeMode);
+
+  if (L.breathe && safeMode === 'fadeUp'){
+    el.classList.remove('anim-fadeUp');
+    el.style.setProperty('--enter-animation',`fadeUp ${dur}ms cubic-bezier(.22,.7,.25,1) ${delay}ms both`);
+    el.classList.add('is-breathing');
+  }
+}
+
+function viewportUnit(){
+  return clamp(Math.min(W/1600,H/900),.48,1.35);
+}
+
+function positionBox(box){
+  box.style.setProperty('--maxw',(CONFIG.maxWidthVW*100)+'vw');
+}
+
+function buildLyrics(box, s){
+  const unit = viewportUnit();
+  s.lines.forEach((raw,index) => {
+    const L = Object.assign({},LINE_DEFAULTS,s,raw || {});
+    const font = L.font || 'serif';
+    const metrics = FONT_METRICS[font] || FONT_METRICS.serif;
+    const baseSize = Math.max(12,Math.round((L.size || 100) * (CONFIG.sizeScale || 1) * unit * (font === 'hand' ? (CONFIG.handScale || 1) : 1)));
+    const el = document.createElement('div');
+    el.className = 'line font-'+font;
+    el.dataset.baseSize = baseSize;
+    el.dataset.designSize = (L.size || 100) * (CONFIG.sizeScale || 1) * (font === 'hand' ? (CONFIG.handScale || 1) : 1);
+    el.dataset.gapEm = raw && raw.lineGap != null ? raw.lineGap : (s.lineGap != null ? s.lineGap : metrics.gap);
+    el.style.fontSize = baseSize+'px';
+  const defaultWeight = font === 'hand' ? 600 : font === 'display' ? 900 : 600;
+    el.style.fontWeight = L.weight != null ? L.weight : defaultWeight;
+    el.style.fontStyle = L.italic ? 'italic' : 'normal';
+    el.style.lineHeight = L.lineHeight != null ? L.lineHeight : metrics.lineHeight;
+    const letterSpacing = Math.max(Number(L.letterSpacing) || 0,metrics.letterSpacing);
+    el.style.setProperty('--ls',letterSpacing+'em');
+    if (L.upper) el.style.textTransform = 'uppercase';
+    if (index > 0) el.style.marginTop = (baseSize * Number(el.dataset.gapEm))+'px';
+    applyEffect(el,L,lineText(L));
+    buildLine(el,L,s);
+    box.appendChild(el);
+    activeLines.push(el);
+  });
+}
+
+function buildMember(box, s){
+  const card = document.createElement('div');
+  card.className = 'member-card';
+  const role = document.createElement('div');
+  role.className = 'member-role';
+  role.textContent = s.role || '';
+  const name = document.createElement('div');
+  name.className = 'member-name';
+  name.textContent = s.name || '';
+  name.style.color = s.nameColor || '#FFF6E4';
+  card.append(role,name);
+  box.appendChild(card);
+  fitMember(card,s);
+}
+
+function buildThanks(box, s){
+  box.style.width = 'min(1380px,88vw)';
+  box.style.maxWidth = '88vw';
+  const panel = document.createElement('div');
+  panel.className = 'thanks-panel';
+  const kicker = document.createElement('div');
+  kicker.className = 'thanks-kicker';
+  kicker.textContent = s.heading || 'SPECIAL THANKS';
+  const heading = document.createElement('div');
+  heading.className = 'thanks-heading';
+  heading.textContent = s.subheading || '特别感谢';
+  const rule = document.createElement('div');
+  rule.className = 'thanks-rule';
+  const grid = document.createElement('div');
+  grid.className = 'thanks-grid';
+  (s.names || []).forEach((name,i) => {
+    const cell = document.createElement('div');
+    cell.className = 'thanks-name';
+    cell.textContent = name;
+    cell.style.setProperty('--name-delay',(180+i*34)+'ms');
+    grid.appendChild(cell);
+  });
+  const signoff = document.createElement('div');
+  signoff.className = 'thanks-signoff';
+  signoff.textContent = s.signoff || 'Thank you for reaching out';
+  if (s.greeting){
+    const greeting = document.createElement('span');
+    greeting.className = 'thanks-greeting';
+    greeting.textContent = s.greeting;
+    signoff.appendChild(greeting);
+  }
+  panel.append(kicker,heading,rule,grid,signoff);
+  if(s.website){
+    const site = document.createElement('div');
+    site.className = 'thanks-site';
+    const label = document.createElement('span');
+    label.textContent = s.websiteLabel;
+    const domain = document.createElement('strong');
+    domain.textContent = s.website;
+    site.append(label,' ',domain);
+    panel.appendChild(site);
+  }
+  box.appendChild(panel);
+  fitThanks(panel,grid,s);
+}
+
+const MIN_SINGLE_LINE_FONT = 26;
+
+function setLineFlow(el, wrap){
+  el.classList.toggle('is-wrapped',wrap);
+  el.style.whiteSpace = wrap ? 'normal' : 'nowrap';
+  el.style.width = wrap ? 'auto' : 'max-content';
+  const outlined = el.classList.contains('fx-keyword') || el.classList.contains('fx-hollow');
+  el.style.maxWidth = wrap ? (outlined ? 'calc(100% - 16px)' : '100%') : 'none';
+}
+
+function fitLine(el, maxW){
+  const base = Number(el.dataset.baseSize) || 100;
+  const shadowReserve = el.classList.contains('fx-keyword') ? 18
+    : el.classList.contains('fx-hollow') ? 12 : 0;
+  const targetW = Math.max(120,maxW - shadowReserve);
+  el.style.fontSize = base+'px';
+  let width = el.offsetWidth;
+  if (width > targetW){
+    el.style.fontSize = Math.max(12,base*(targetW/width)*.985)+'px';
+    width = el.offsetWidth;
+    if (width > targetW){
+      el.style.fontSize = Math.max(12,parseFloat(el.style.fontSize)*(targetW/width)*.99)+'px';
+    }
+  }
+  return parseFloat(el.style.fontSize);
+}
+
+function refreshLineGradients(){
+  activeLines.forEach(el => {
+    if (!el.classList.contains('fx-gradient-split')) return;
+    const chars = el.querySelectorAll('.ch');
+    if (!chars.length) return;
+    const lineWidth = Math.max(1,el.offsetWidth);
+    chars.forEach(ch => {
+      let x = 0;
+      let node = ch;
+      while (node && node !== el){
+        x += node.offsetLeft;
+        node = node.offsetParent;
+      }
+      ch.style.setProperty('--grad-w',lineWidth+'px');
+      ch.style.setProperty('--grad-x',(-x)+'px');
+    });
+  });
+}
+
+function fitMember(card, s){
+  const name = card.querySelector('.member-name');
+  if (!name) return;
+  const maxW = Math.max(120,Math.min(1380,W*CONFIG.maxWidthVW)-12);
+  const base = Math.round((s.nameSize || 112)*(CONFIG.sizeScale || 1)*viewportUnit());
+  name.style.fontSize = base+'px';
+  let w = name.scrollWidth;
+  if (w > maxW) name.style.fontSize = Math.max(28,base*(maxW/w)*.97)+'px';
+  if (card.offsetHeight > H*.64){
+    const ratio = (H*.64)/card.offsetHeight;
+    name.style.fontSize = Math.max(26,parseFloat(name.style.fontSize)*ratio)+'px';
+  }
+}
+
+function fitThanks(panel, grid, s){
+  const site = panel.querySelector('.thanks-site');
+  const signoff = panel.querySelector('.thanks-signoff');
+  const heading = panel.querySelector('.thanks-heading');
+  const kicker = panel.querySelector('.thanks-kicker');
+  let gridSize = clamp(H*.029,18,31) * (CONFIG.sizeScale || 1);
+  const siteBase = clamp(Math.min(W*.019,H*.035),14,34);
+  const signoffBase = clamp(W*.05,28,88);
+  const headingBase = clamp(W*.026,26,48);
+  const kickerBase = clamp(W*.0085,10,16);
+  const applyScale = factor => {
+    grid.style.setProperty('--thanks-size',Math.max(11,gridSize*factor)+'px');
+    if (site) site.style.fontSize = Math.max(12,siteBase*factor)+'px';
+    if (signoff) signoff.style.fontSize = Math.max(24,signoffBase*factor)+'px';
+    if (heading) heading.style.fontSize = Math.max(18,headingBase*factor)+'px';
+    if (kicker) kicker.style.fontSize = Math.max(9,kickerBase*factor)+'px';
+  };
+  applyScale(1);
+  const compact = W <= 720 || H <= 480;
+  const navReserve = H <= 480 ? 25 : (document.getElementById('replay')?.offsetHeight || 54) + 22;
+  const maxPanelH = compact
+    ? Math.max(90,Math.min(H*.8,H - 2*navReserve - 28))
+    : Math.min(H*.72,Math.max(160,H - 2*navReserve - 32));
+  const maxGridH = Math.min(H*.43,maxPanelH*.56);
+  if (grid.offsetHeight > maxGridH){
+    gridSize *= maxGridH/grid.offsetHeight;
+    applyScale(1);
+  }
+  let factor = 1;
+  for (let pass = 0; pass < 6 && panel.offsetHeight > maxPanelH; pass++){
+    factor *= Math.max(.55,(maxPanelH/panel.offsetHeight)*.985);
+    applyScale(factor);
+  }
+  const ratio = compact ? Math.min(1,maxPanelH/panel.offsetHeight) : 1;
+  activeBox.style.transform = 'translate(-50%,-50%) scale('+ratio+')';
+}
+
+function fitAll(){
+  if (!activeBox || !activeSlide) return;
+  if (activeSlide.type === 'member'){
+    fitMember(activeBox.querySelector('.member-card'),activeSlide);
+    return;
+  }
+  if (activeSlide.type === 'thanks'){
+    fitThanks(activeBox.querySelector('.thanks-panel'),activeBox.querySelector('.thanks-grid'),activeSlide);
+    return;
+  }
+  const maxW = Math.max(120,W*CONFIG.maxWidthVW);
+  activeBox.style.width = 'max-content';
+  activeBox.style.maxWidth = maxW+'px';
+  const compact = W <= 720 || H <= 480;
+  let hasWrappedLine = false;
+  activeLines.forEach(el => {
+    el.dataset.baseSize = Math.max(12,Math.round(Number(el.dataset.designSize)*viewportUnit()));
+    setLineFlow(el,false);
+    const fitted = fitLine(el,maxW);
+    const base = Number(el.dataset.baseSize) || 100;
+    const minReadable = el.classList.contains('font-hand')
+      ? Math.min(46,Math.max(34,base*.72)) : MIN_SINGLE_LINE_FONT;
+    if (fitted < Math.min(base,minReadable) - .01 && (!compact || el.textContent.trim().includes(' '))){
+      const wrappedSize = compact ? Math.min(base,Math.max(minReadable,fitted*1.5)) : Math.max(base,MIN_SINGLE_LINE_FONT);
+      el.style.fontSize = wrappedSize+'px';
+      setLineFlow(el,true);
+      hasWrappedLine = true;
+    }
+  });
+  if (hasWrappedLine) activeBox.style.width = maxW+'px';
+
+  const syncGaps = () => {
+    activeLines.forEach((el,i) => {
+      el.style.marginTop = i > 0 ? (parseFloat(el.style.fontSize) * Number(el.dataset.gapEm || 0)) + 'px' : '0px';
+    });
+  };
+  syncGaps();
+
+  const isCentered = activeSlide.vAlign !== 'top' && activeSlide.vAlign !== 'bottom';
+  const navReserve = H <= 480 ? 25 : (document.getElementById('replay')?.offsetHeight || 54) + 24;
+  const centeredLimit = Math.max(140,H - 2*navReserve - 40);
+  const maxH = isCentered ? Math.min(H*.68,centeredLimit) : H*.60;
+  for (let pass = 0; pass < 8 && activeBox.offsetHeight > maxH; pass++){
+    const ratio = maxH / activeBox.offsetHeight;
+    activeLines.forEach(el => {
+      const fs = parseFloat(el.style.fontSize) || Number(el.dataset.baseSize) || 100;
+      el.style.fontSize = Math.max(12,fs * ratio * .985) + 'px';
+    });
+    syncGaps();
+  }
+  refreshLineGradients();
+}
+
+function applyWash(color){
+  if (washTimer) clearTimeout(washTimer);
+  washEl.style.opacity = 0;
+  if (!color) return;
+  washTimer = setTimeout(() => {
+    washEl.style.background = `radial-gradient(115% 95% at 50% 40%,${color},rgba(255,255,255,0) 72%)`;
+    washEl.style.opacity = .9;
+  },reduceMotion ? 0 : 130);
+}
+
+function renderSlide(index){
+  current = index;
+  const s = normalizeSlide(CONFIG.slides[index]);
+  document.body.classList.toggle('has-shower',s.stage==='night-beach' &&
+    (s.section==='FINAL CHORUS' || s.section==='OUTRO'));
+  activeSlide = s;
+  activeLines = [];
+  lyricsEl.classList.remove('is-leaving');
+  lyricsEl.replaceChildren();
+
+  const box = document.createElement('div');
+  box.className = 'lyric-box';
+  activeBox = box;
+  positionBox(box);
+
+  if (s.type === 'member') buildMember(box,s);
+  else if (s.type === 'thanks') buildThanks(box,s);
+  else buildLyrics(box,s);
+
+  lyricsEl.appendChild(box);
+  setStage(s.stage);
+  applyWash(s.wash);
+  fitAll();
+  if (s.exit === 'dissolve') box.style.setProperty('--dissolve-dur',s.exitDur+'ms');
+  document.body.dataset.slide = String(index+1);
+}
+
+function bindEvents(){
+  window.addEventListener('resize',() => {
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      resizeCanvases();
+      fitAll();
+    },110);
+  });
+
+  if (motionQuery.addEventListener){
+    motionQuery.addEventListener('change',e => {
+      reduceMotion = e.matches;
+      syncMotion();
+      renderSlide(current);
+    });
+  }
+
+  // Warm the faces used in the first few cues. Refitting is independent of
+  // the replay clock, so a font swap will never restart an entrance effect.
+  if (document.fonts?.load) {
+    document.fonts.load('500 34px "Noto Sans SC"', 'At the end of year 暗夜星空乐队').catch(() => {});
+    document.fonts.load('600 68px "Noto Serif SC"', 'were reaching out').catch(() => {});
+  }
+  if (document.fonts && document.fonts.ready){
+    document.fonts.ready.then(() => fitAll()).catch(() => {});
+  }
+  if (document.fonts && document.fonts.addEventListener){
+    document.fonts.addEventListener('loadingdone',() => fitAll());
+  }
+}
+
+function mountDayBeach(photo){
+  if(!photo || photo.querySelector('.ro-day')) return;
+  const day=document.createElement('div');
+  day.className='ro-day';
+  day.setAttribute('aria-hidden','true');
+  function layer(parent,name,usePhoto){
+    const el=document.createElement('div');
+    el.className=name;
+    if(usePhoto) el.style.backgroundImage=photo.style.backgroundImage;
+    parent.appendChild(el);
+    return el;
+  }
+  layer(day,'ro-clouds',true);
+  layer(day,'ro-sun');
+  const sea=layer(day,'ro-sea');
+  layer(sea,'ro-swash',true);
+  const swell=layer(sea,'ro-swell');
+  layer(swell,'ro-ripple',true);
+  layer(swell,'ro-ripple',true);
+
+  // Follow the two reflections, letting the highlights widen toward the viewer.
+  let seed=1226;
+  function sample(){seed=seed*16807%2147483647;return seed/2147483647;}
+  for(let i=0;i<112;i++){
+    const glint=document.createElement('i');
+    const near=sample(), spread=sample()+sample()+sample()-1.5;
+    let x=1530+spread*(135+near*115);
+    let y=3+near*279;
+    if(i<14){
+      x=435+spread*84;
+      y=24+near*51;
+    }else if(i<36){
+      x=720+sample()*1340;
+      y=5+near*172;
+    }
+    glint.className='ro-glint';
+    glint.style.left=(100*x/2080)+'%';
+    glint.style.top=(100*y/288)+'%';
+    glint.style.width=((3+sample()*14)*(0.66+y/350)*100/2080)+'%';
+    glint.style.height=(.28+sample()*.4+y/1100)+'%';
+    glint.style.color=(i>=14 && i<36)?'rgba(225,247,255,.55)':'rgba(255,241,187,.94)';
+    glint.style.animationDuration=(1.8+sample()*3.6)+'s';
+    glint.style.animationDelay=(-sample()*6)+'s';
+    sea.appendChild(glint);
+  }
+
+  const flock=layer(day,'ro-flock');
+  const gull='<svg viewBox="0 0 64 42" fill="#253e55" focusable="false">'+
+    '<path class="ro-wing ro-far" d="M31 21Q39 11 47 11Q56 11 64 17Q49 10 40 19L34 23Z"/>'+
+    '<path d="M23 25L30 20Q34 19 37 19Q39 17 42 19L46 20L41 21Q37 25 30 23Z"/>'+
+    '<path class="ro-wing" d="M34 22Q26 12 18 11Q10 10 0 16Q12 12 17 14Q24 17 28 23Z"/>'+
+    '<path fill="#fff2d3" d="M31 22Q37 22 41 20Q38 24 31 22Z"/></svg>';
+  flock.innerHTML=gull+gull+gull;
+  photo.appendChild(day);
+}
+
+function mountNightSky(){
+  const photo=document.querySelector('[data-stage="night-beach"].scene .scene-photo');
+  if(!photo || photo.querySelector('.ro-sky')) return;
+  const sky=document.createElement('div');
+  sky.className='ro-sky';
+  sky.setAttribute('aria-hidden','true');
+  // Stable positions across all three editions and repeat visits.
+  let seed=202612;
+  function sample(){seed=seed*16807%2147483647;return seed/2147483647;}
+  for(let i=0;i<152;i++){
+    const star=document.createElement('i');
+    const y=sample(), bright=i%14===0;
+    const x=i<115 ? sample()*100 : 51+y*4+(sample()+sample()-1)*11;
+    const size=bright?.18+sample()*.055:.056+sample()*.089;
+    star.className='ro-star'+(bright?' beacon':'');
+    star.style.left=x+'%';
+    star.style.top=y*98+'%';
+    star.style.width=star.style.height='max(1px,'+size+'vw)';
+    star.style.minWidth=star.style.minHeight='1px';
+    const rgb=['196,224,255','255,241,216','242,248,255'][i%3];
+    star.style.color='rgba('+rgb+','+((bright?1:.48+sample()*.48)*(1-y*y*y))+')';
+    star.style.animationDuration=(1.6+sample()*3.8)+'s';
+    star.style.animationDelay=(-sample()*11)+'s';
+    sky.appendChild(star);
+  }
+  // Same trajectory and light as the original. Stagger four passes per cycle.
+  [[82,7,4],[38,18,10.5],[66,12,17],[91,30,23.5]].forEach(function(pass){
+    const trail=document.createElement('i');
+    trail.className='ro-trail';
+    trail.style.left=pass[0]+'%';
+    trail.style.top=pass[1]+'%';
+    trail.style.animationDelay=pass[2]+'s';
+    sky.appendChild(trail);
+  });
+  // Distribute each wave across the sky, with staggered starts.
+  const shower=document.createElement('div');
+  shower.className='ro-shower';
+  for(let i=0;i<96;i++){
+    const meteor=document.createElement('i');
+    meteor.className='ro-trail';
+    meteor.style.left=(3+((i*5)%12+sample())*9)+'%';
+    meteor.style.top=((Math.floor(i/12)+sample())*10)+'%';
+    meteor.style.animationDelay=(-((i*37)%96+sample())*3.12/96)+'s';
+    shower.appendChild(meteor);
+  }
+  sky.appendChild(shower);
+  photo.appendChild(sky);
+}
+
+function init(){
+  mountNightSky();
+  resizeCanvases();
+  prewarmScenes();
+  loadBackgrounds();
+  bindEvents();
+  mountReplay({
+    stage:app, slides:CONFIG.slides, render:renderSlide, leak:lightLeakEl,
+    leaving:'is-leaving', dissolve:'is-dissolving'
+  });
+  syncMotion();
+}
+
+init();
+</script>
+</body>
+</html>

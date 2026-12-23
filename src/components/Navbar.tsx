@@ -1,120 +1,93 @@
-import { useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
-import { Menu, X, Music } from 'lucide-react'
+import { Menu, X } from 'lucide-react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { NavLink, Link, useLocation } from 'react-router-dom'
 import { siteConfig } from '@/data/site'
+import { useThemeStore } from '@/store/themeStore'
 import ThemeToggle from './ThemeToggle'
+import '@/navigation.css'
 
 export default function Navbar() {
-  const [mobileOpen, setMobileOpen] = useState(false)
-  const location = useLocation()
+  const [open, setOpen] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const links = useRef<HTMLElement>(null)
+  const { key } = useLocation()
+  const theme = useThemeStore((s) => s.theme)
 
-  const isActive = (path: string) => {
-    if (path === '/') return location.pathname === '/'
-    return location.pathname.startsWith(path)
+  function dismiss() {
+    setOpen(false)
+    trigger.current?.focus({ preventScroll: true })
   }
 
+  useLayoutEffect(() => setOpen(false), [key, theme])
+  useLayoutEffect(() => {
+    if (!open) return
+    const menu = links.current
+    const current =
+      menu.querySelector<HTMLAnchorElement>('a[aria-current="page"]') || menu.querySelector('a')
+    current?.focus()
+
+    const mobile = matchMedia('(max-width: 870px)')
+    const close = () => setOpen(false)
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') dismiss()
+    }
+    mobile.addEventListener('change', close)
+    window.addEventListener('keydown', escape)
+    return () => {
+      mobile.removeEventListener('change', close)
+      window.removeEventListener('keydown', escape)
+    }
+  }, [open])
+
   return (
-    <nav
-      className="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl border-b transition-all duration-700"
-      style={{
-        backgroundColor: 'var(--color-nav-bg)',
-        borderColor: 'var(--color-border)',
+    <header
+      className={'masthead' + (open ? ' menu-open' : '')}
+      onBlur={(e) => {
+        if (open && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false)
       }}
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          <Link to="/" className="flex items-center gap-2 group">
-            <Music
-              className="w-7 h-7 transition-all duration-300 group-hover:scale-110"
-              style={{ color: 'var(--color-accent)' }}
-            />
-            <span
-              className="text-xl font-display font-bold tracking-wide"
-              style={{ color: 'var(--color-text)' }}
-            >
-              {siteConfig.bandName}
-            </span>
-          </Link>
-
-          <div className="hidden md:flex items-center gap-1">
-            {siteConfig.navItems
-              .filter((item) => item.path !== '/')
-              .map((item) => (
-                <Link
-                  key={item.path}
-                  to={item.path}
-                  className="relative px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 group/link"
-                  style={{
-                    color: isActive(item.path)
-                      ? 'var(--color-accent)'
-                      : 'var(--color-text-muted)',
-                  }}
-                >
-                  {item.label}
-                  <span
-                    className="absolute bottom-0 left-1/2 -translate-x-1/2 h-0.5 rounded-full
-                      transition-all duration-300 group-hover/link:w-4/5"
-                    style={{
-                      width: isActive(item.path) ? '60%' : '0%',
-                      backgroundColor: 'var(--color-accent)',
-                    }}
-                  />
-                </Link>
-              ))}
-            <div
-              className="ml-2 pl-2"
-              style={{ borderLeft: '1px solid var(--color-border)' }}
-            >
-              <ThemeToggle />
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 md:hidden">
-            <ThemeToggle />
-            <button
-              onClick={() => setMobileOpen(!mobileOpen)}
-              className="w-10 h-10 flex items-center justify-center rounded-lg transition-all duration-300"
-              style={{ color: 'var(--color-text-muted)' }}
-              aria-label="切换菜单"
-            >
-              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {mobileOpen && (
-        <div
-          className="md:hidden border-t backdrop-blur-xl"
-          style={{
-            backgroundColor: 'var(--color-nav-bg)',
-            borderColor: 'var(--color-border)',
-          }}
+      <Link className="brand" to="/" aria-label="暗夜星空乐队首页" onClick={() => setOpen(false)}>
+        <svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+          <path d="M32 1Q34 28 53 32Q34 35 32 63Q30 35 11 32Q30 29 32 1" />
+          <path d="M15 9Q15 15 20 16Q15 16 15 23Q14 16 9 16Q14 15 15 9" />
+          <ellipse
+            cx="32"
+            cy="32"
+            rx="34"
+            ry="8.8"
+            transform="rotate(-31 32 32)"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.65"
+          />
+          <circle cx="51" cy="44" r="1.55" />
+        </svg>
+        <span>
+          {siteConfig.bandName}
+          <small>{siteConfig.bandNameEn}</small>
+        </span>
+      </Link>
+      <nav id="navigation" ref={links} aria-label="主导航">
+        {siteConfig.navItems.map(({ label, path }) => (
+          <NavLink key={path} to={path} onClick={() => setOpen(false)}>
+            {label}
+          </NavLink>
+        ))}
+      </nav>
+      <div className="nav-tools">
+        <ThemeToggle />
+        <button
+          ref={trigger}
+          className="mobile-nav"
+          onClick={() => setOpen(!open)}
+          aria-label={open ? '收起导航' : '展开导航'}
+          aria-expanded={open}
+          aria-controls="navigation"
         >
-          <div className="px-4 py-3 space-y-1">
-            {siteConfig.navItems
-              .filter((item) => item.path !== '/')
-              .map((item) => (
-                <Link
-                  key={item.path}
-                  to={item.path}
-                  onClick={() => setMobileOpen(false)}
-                  className="block px-4 py-3 rounded-lg text-sm font-medium transition-all duration-300"
-                  style={{
-                    color: isActive(item.path)
-                      ? 'var(--color-accent)'
-                      : 'var(--color-text-muted)',
-                    backgroundColor: isActive(item.path)
-                      ? 'var(--color-accent-bg)'
-                      : 'transparent',
-                  }}
-                >
-                  {item.label}
-                </Link>
-              ))}
-          </div>
-        </div>
-      )}
-    </nav>
+          {open ? <X /> : <Menu />}
+        </button>
+      </div>
+      {open && <button className="dismiss" tabIndex={-1} aria-label="关闭菜单" onClick={dismiss} />}
+    </header>
   )
 }

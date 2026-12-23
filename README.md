@@ -1,234 +1,89 @@
-# 暗夜星空乐队官方网站
+# 暗夜星空乐队 Lightsdark Band
 
-暗夜星空乐队（Lightsdark Band）官方网站，基于 React + TypeScript + Vite 构建，支持明暗主题切换。
+2026 双面现场专题。A 面是国际文化节《Don't Look Back in Anger》，B 面是新年音乐会《Reach Out》。访客首次打开首页会看到简短开场，可点击跳过。右上角可切换主题，浏览器会记住上一次选择。在演出详情页切换主题时，曲目、网址和标题会一起切换。
 
-## 目录结构
+## 给演出补素材
 
-```
-乐队官网/
-├── public/
-│   ├── content/
-│   │   └── band-info.md          # 乐队介绍 Markdown 内容
-│   └── favicon.svg               # 网站图标
-├── src/
-│   ├── assets/                   # 静态资源
-│   ├── components/               # 公共组件
-│   │   ├── Layout.tsx            # 页面布局框架（导航栏 + 内容区 + 页脚）
-│   │   ├── MarkdownRenderer.tsx  # Markdown 内容渲染器
-│   │   ├── Navbar.tsx            # 顶部导航栏
-│   │   ├── PhotoGrid.tsx         # 照片网格组件（未使用）
-│   │   ├── PhotoViewer.tsx       # 照片大图查看器（弹窗）
-│   │   └── ThemeToggle.tsx       # 主题切换按钮
-│   ├── data/                     # 数据配置文件
-│   │   ├── photos.ts             # 照片数据
-│   │   ├── site.ts               # 网站全局配置
-│   │   ├── songs.ts              # 歌曲与歌词数据
-│   │   └── videos.ts             # 视频页数据
-│   ├── lib/
-│   │   └── utils.ts              # 工具函数
-│   ├── pages/                    # 页面组件
-│   │   ├── AboutPage.tsx         # 乐队信息页
-│   │   ├── GalleryPage.tsx       # 照片展示页
-│   │   ├── HomePage.tsx          # 首页
-│   │   └── VideosPage.tsx        # 表演视频页
-│   ├── store/
-│   │   └── themeStore.ts         # 主题状态管理（Zustand）
-│   ├── App.tsx                   # 路由配置入口
-│   ├── index.css                 # 全局样式与主题变量
-│   ├── main.tsx                  # 应用入口
-│   └── vite-env.d.ts             # Vite 类型声明
-├── index.html                    # HTML 模板
-├── package.json                  # 项目依赖与脚本
-├── tailwind.config.js            # Tailwind CSS 配置
-├── tsconfig.json                 # TypeScript 配置
-└── vite.config.ts                # Vite 构建配置
-```
+只需要改 [public/content/media.json](public/content/media.json)。默认可以留空，缺少某类素材时，网页会隐藏对应内容。两场的配置互相独立。
 
-## 快速开始
+1. 国际文化节的素材放进 `public/media/autumn/`，新年音乐会的放进 `public/media/ocean/`。没有对应目录时直接创建。
+2. 在 `media.json` 中找到对应的场次。只填写已有素材的字段，其余保持空白。路径用正斜杠，开头省去 `public/`。
+3. 在本地开发模式下刷新页面检查效果。将新增素材和 `public/content/media.json` 一起提交到 GitHub，由 Vercel 重新构建。大文件可以使用已获准公开访问的音视频直链。
 
-```bash
-# 安装依赖
-npm install --legacy-peer-deps
+下面的例子给新年音乐会加了一张照片和一段录像。示例文件名需要换成你的实际文件名。
 
-# 启动开发服务器
-npm run dev
-
-# 构建生产版本
-npm run build
-
-# 预览构建结果
-npm run preview
-
-# 代码检查
-npm run lint
-
-# 类型检查
-npm run check
-```
-
-## 内容修改指南
-
-### 1. 乐队基本信息
-
-**文件路径**：`public/content/band-info.md`
-
-乐队介绍页的内容通过 Markdown 文件渲染。编辑此文件即可更新乐队信息页面的所有文字内容。
-
-支持的 Markdown 语法：标题、列表、粗体、引用、链接、表格、分隔线等。
-
-**示例**：
-```markdown
-## 乐队成员
-
-- **主唱**：小辰 — 嗓音深邃有力
-- **吉他**：杰森 — 技术精湛
-```
-
-### 2. 网站全局配置
-
-**文件路径**：`src/data/site.ts`
-
-```typescript
-export const siteConfig = {
-  bandName: '暗夜星空乐队',        // 乐队中文名（显示在导航栏和首页）
-  bandNameEn: 'Lightsdark Band',   // 乐队英文名
-  slogan: '在暗夜中闪耀，用音乐点亮星空',  // 首页标语
-  nightBackgroundImage: '...',     // 夜间模式背景图 URL
-  navItems: [                      // 导航菜单项
-    { label: '首页', path: '/' },
-    { label: '乐队信息', path: '/about' },
-    { label: '照片展示', path: '/gallery' },
-    { label: '表演视频', path: '/videos' },
-  ],
+```json
+{
+  "autumn": {},
+  "ocean": {
+    "photos": [
+      { "url": "media/ocean/group.jpg", "caption": "谢幕合影" }
+    ],
+    "video": "media/ocean/live.mp4",
+    "audio": "",
+    "watchUrl": "",
+    "story": ""
+  }
 }
 ```
 
-### 3. 歌曲与歌词
+| 字段 | 适合填写的内容 | 出现位置 |
+| --- | --- | --- |
+| photos | 照片数组。可按示例写说明，只有图片地址时可写成 `["media/ocean/1.jpg","media/ocean/2.jpg"]` | 演出专题和影像页 |
+| video | 浏览器可播放的视频文件路径或直链，推荐 MP4（H.264 + AAC） | 专题和音乐与视频页 |
+| audio | 音频文件路径或直链，例如 `media/ocean/live.mp3` | 专题和音乐与视频页 |
+| watchUrl | 视频平台、网盘等外部网页的完整 HTTPS 链接 | 两页的「观看演出」按钮 |
+| story | 一段演出手记，换行可写成 `\n` | 专题页 |
 
-**文件路径**：`src/data/songs.ts`
+JSON 使用英文双引号，末项后面不加逗号，不要加注释。配置文件读取失败时，演出信息、票根和舞台重现仍可使用。失效的照片、音视频文件在加载失败后隐藏。外部播放页由平台管理，填写 watchUrl 后请点开检查访问权限。
 
-首页动态歌词轮播的数据源。每首歌包含 `id`、`title`、`artist` 和 `lyrics`（字符串数组，每个元素为一行歌词）。
+## 首页歌词
 
-```typescript
-export const songs: Song[] = [
-  {
-    id: '1',
-    title: '歌曲名称',
-    artist: '演唱者',
-    lyrics: ['第一行歌词', '第二行歌词', ...],
-  },
-]
-```
+首页按两场侧屏的顺序逐句显示歌词。国际文化节收录 44 句，新年音乐会收录 56 句。每句默认停留 6.8 秒。
 
-**修改方式**：
-- 添加新歌：在数组末尾新增一个对象
-- 修改歌词：编辑对应歌曲的 `lyrics` 数组
-- 删除歌曲：移除对应对象即可
+- 点歌词读下一句，点圆环暂停或继续，点切歌图标浏览乐队往期的五首歌。
+- 打开菜单、回放或切到其他标签页时，首页保留进度。系统开启「减少动态效果」时默认手动翻句，可以自行开启轮播。
+- 星海主题的晴昼、虹彩和星夜使用三张演出原图。在首页切换到秋日再切回星海，会保留刚选的场景。
 
-### 4. 照片展示
+## 舞台回放
 
-**文件路径**：`src/data/photos.ts`
+[国际文化节](public/stages/autumn/index.html) 保留 59 页，[新年音乐会](public/stages/ocean/index.html) 保留 69 页。网页重现的是演出侧屏，自动翻页时长按文字和动画估算。回放无声，暂未与现场音视频逐句同步。同一页面的现场音频和视频会互相暂停。
 
-照片展示页的数据源。每张照片包含以下字段：
+- 左右键、轻触两侧或横滑可翻页，空格或点画面中间可暂停和继续。
+- 拖动进度条可逐页定位，点页码可选暖场、歌词、副歌、演职人员等章节。暂停时翻页会直接显示整页文字。最后一页可重播。顶部可全屏或退出，Esc 也可退出。
+- 两场专题都可保存 1800 × 810 像素的 PNG 纪念票根。
 
-```typescript
-export interface Photo {
-  id: string                              // 唯一标识
-  url: string                             // 图片 URL
-  caption?: string                        // 照片说明（悬停显示）
-  alt: string                             // 图片替代文本
-  orientation: 'landscape' | 'portrait'   // 图片方向
-  width: number                           // 图片原始宽度（像素）
-  height: number                          // 图片原始高度（像素）
-}
-```
+## 舞台字体和画面
 
-**修改方式**：
-- 添加照片：在数组中新增对象，`orientation` 根据实际图片方向填写
-  - 横屏照片：`orientation: 'landscape'`，`width > height`
-  - 竖屏照片：`orientation: 'portrait'`，`height > width`
-- 删除照片：移除对应对象
-- 修改说明：编辑 `caption` 字段
+首页的英文歌名与回放共用 [public/fonts/stage.css](public/fonts/stage.css)。文化节使用 Playfair Display 正体和斜体。新年音乐会的正式片头用 Waterfall，暖场使用 Anton。原版侧屏内嵌的 Waterfall 和 Kalam 保留在 public/art，其余字体及许可文件在 public/fonts。
 
-**布局规则**：横屏照片和竖屏照片会自动分组到不同行，横屏行使用宽卡片，竖屏行使用窄高卡片，形成视觉节奏。
+Noto Sans SC 和 Noto Serif SC 本地包收录了目前网页与回放所用的中文字。后续加的文字如果包含新字，会使用访问者设备上的中文后备字体。静态部署时请完整保留 fonts 与 art 目录。
 
-### 5. 视频与下载
+《Reach Out》沿用 1.jpg、2.jpeg、3.jpeg 三张背景。原侧屏中名为 sunset-beach 的段落继续使用与白天相同的 1.jpg。
 
-**文件路径**：`src/data/videos.ts`
+## 其他内容
 
-表演视频页的数据源，包含微信视频号信息和下载链接列表。
+| 文件 | 用途 |
+| --- | --- |
+| [src/data/shows.ts](src/data/shows.ts) | 演出标题、介绍、演职人员及特别鸣谢 |
+| [public/content/band-info.md](public/content/band-info.md) | 乐队介绍和过往成员资料 |
+| [src/data/photos.ts](src/data/photos.ts) | 原官网相册 |
+| [src/data/stageLyrics.ts](src/data/stageLyrics.ts) | 由两场侧屏提取的首页歌词，调整原侧屏后请同步更新 |
+| [src/data/songs.ts](src/data/songs.ts) | 过往曲目与歌词 |
+| [src/data/videos.ts](src/data/videos.ts) | 平台二维码和历史网盘链接 |
+| [public/art/](public/art/) | 演出背景与字体 |
+| [public/archive/](public/archive/) | 原官网照片和二维码的本地副本 |
 
-```typescript
-export const videoPageData = {
-  wechatChannel: {
-    name: '视频号名称',           // 视频号名称
-    description: '视频号描述',    // 视频号介绍文字
-    qrCodeUrl: '...',            // 二维码图片 URL
-  },
-  downloads: [
-    {
-      label: '视频标题',          // 下载项显示名称
-      url: 'https://...',        // 下载链接
-      platform: '123网盘',       // 平台标识
-    },
-  ],
-}
-```
+新年音乐会专题的鸣谢名单和顺序以《Reach Out》原版侧屏网页的「特别感谢」为准，与舞台回放片尾一致。
 
-**修改方式**：
-- 更新视频号信息：编辑 `wechatChannel` 下的字段
-- 添加下载链接：在 `downloads` 数组中新增对象
-- 修改二维码：替换 `qrCodeUrl` 为新的二维码图片地址
+音乐与视频页可点开放大并保存平台二维码。原官网的四个 123 网盘下载入口共用同一地址，现按链接分组，列出四条曲目后显示一个按钮。日后在 videos.ts 填写独立链接，页面会按地址自动分开显示。
 
-## 页面说明
+## 本地运行和发布
 
-### 首页 (`/`)
+项目使用 React、TypeScript、Vite、React Router 和 Zustand。新环境先运行 `npm ci`，再运行 `npm run dev`。
 
-- 全屏布局，星空动画背景（夜间模式）
-- 乐队名称与标语居中展示
-- 动态歌词轮播（左下角空心描边文字）
-- 「换一首」按钮切换歌曲
-- 三个导航入口卡片
-
-### 乐队信息页 (`/about`)
-
-- 渲染 `public/content/band-info.md` 的 Markdown 内容
-- 卡片式布局，支持滚动揭示动画
-
-### 照片展示页 (`/gallery`)
-
-- 自动滚动的照片流，横屏与竖屏照片分行展示
-- 鼠标悬停或触摸可暂停滚动
-- 点击照片打开大图查看器，支持左右切换和键盘操作
-
-### 表演视频页 (`/videos`)
-
-- 微信视频号信息与二维码
-- 演出视频下载列表
-
-## 主题系统
-
-**文件路径**：`src/index.css`
-
-主题通过 CSS 自定义属性实现，支持明暗两种模式：
-
-- 暗色主题（默认）：深海军蓝底色 + 青色强调
-- 亮色主题：暖白底色 + 靛蓝强调
-
-关键 CSS 变量：
-- `--color-accent`：强调色
-- `--color-bg`：背景色
-- `--color-text`：主文字色
-- `--color-text-muted`：次要文字色
-- `--color-border`：边框色
-- `--color-card-bg`：卡片背景色
-
-## 技术栈
-
-- **框架**：React 18 + TypeScript
-- **构建工具**：Vite
-- **样式**：Tailwind CSS + CSS 自定义属性
-- **路由**：React Router DOM v7
-- **状态管理**：Zustand
-- **图标**：Lucide React
-- **Markdown 渲染**：react-markdown + remark-gfm
+- `npm run check` 检查类型，`npm run lint` 检查代码。
+- `npm run build` 生成 dist，`npm run preview` 预览构建结果。源码调整后需重新构建。
+- 生产站点为 [band.lightsdark.com](https://band.lightsdark.com/)。向 [szh2010/lightsdark_band](https://github.com/szh2010/lightsdark_band) 的 `main` 分支推送源码，由 Vercel 自动部署。详见 [Vercel 发布说明](VERCEL.md)。
+- 发布完成后运行 `npm run verify:live`，核对生产域名与 Vercel 默认域名的版本、页面和回放资源。
+- 部署前请核对专题和舞台片尾的实名署名、致谢名单、照片及音视频是否适合公开。
