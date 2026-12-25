@@ -274,6 +274,43 @@ footer button:hover {
   color: var(--soft);
   letter-spacing: 0.06em;
 }
+.ending-track > h2 {
+  align-self: start;
+}
+.ending-track a {
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  gap: clamp(15px, 2vw, 28px);
+}
+.ending-track img {
+  width: clamp(82px, 23vw, 118px);
+  border-radius: 4px;
+  aspect-ratio: 1;
+  box-shadow: 0 6px 22px #020a183d;
+}
+.ending-track img[hidden] {
+  display: none;
+}
+.ending-track strong {
+  font: italic 400 clamp(21px, 3.8vw, 32px)/1.13 Georgia, 'Times New Roman', serif;
+}
+.ending-track small {
+  display: block;
+  color: var(--soft);
+  margin: 7px 0 12px;
+  font-size: 14px;
+}
+.ending-track span span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  font-size: 13px;
+}
+.ending-track a:hover strong {
+  color: var(--accent);
+}
 .next-show {
   margin-top: 67px;
   border-top: 1px solid var(--rule);

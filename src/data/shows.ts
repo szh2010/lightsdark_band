@@ -7,6 +7,7 @@ export interface Show {
   year: string
   intro?: string
   stage?: string
+  endingTrack?: { title: string; artist: string; cover: string; url: string }
   credits?: { role: string; name: string }[]
   thanks?: { label: string; names: string[] }[]
   photos?: { url: string; caption?: string }[]
@@ -81,7 +82,14 @@ export const shows: Record<Side, Show> = {
     year: '2026',
     intro: '从晴昼到星夜，伴着海浪，送你一首新年的歌。',
     stage: 'stages/ocean/index.html',
+    endingTrack: {
+      title: 'December Fantasy',
+      artist: '陆暄妍（uc海）',
+      cover: '/stages/ocean/december-fantasy.jpg',
+      url: 'https://y.music.163.com/m/song?id=3677630401&fx-wxqd=&playerUIModeId=11537036&ts-wakeup-reversal=&app_version=9.6.43&fx-wechatnew=t1&fx-wordtest=&fx-listentest=t3&dlt=0846&uct2=6N3fOgfaUm3IygSIzIwWRQ%3D%3D&PlayerStyles_SynchronousSharing=&H5_DownloadVIPGift=&ts-wakeup=t1',
+    },
     credits: [
+      { role: '背景 / 灯光', name: '宋子恒' },
       { role: '主唱', name: '陆彦铭' },
       { role: '和声 / 化妆', name: '张轶维' },
       { role: '主音吉他', name: '朱渊睿' },
@@ -89,7 +97,6 @@ export const shows: Record<Side, Show> = {
       { role: '贝斯', name: '温哲萱' },
       { role: '键盘', name: '乔熙城' },
       { role: '鼓手', name: '何洋' },
-      { role: '背景 / 灯光', name: '宋子恒' },
     ],
     thanks: [
       {

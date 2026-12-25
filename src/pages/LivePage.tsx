@@ -122,6 +122,28 @@ export function ShowPage() {
               </div>
             </section>
           ))}
+        {show.endingTrack && (
+          <section className="ending-track">
+            <h2>片尾单曲</h2>
+            <a href={show.endingTrack.url} target="_blank" rel="noopener noreferrer">
+              <img
+                src={show.endingTrack.cover}
+                alt=""
+                loading="lazy"
+                onError={(event) => {
+                  event.currentTarget.hidden = true
+                }}
+              />
+              <span>
+                <strong>{show.endingTrack.title}</strong>
+                <small>{show.endingTrack.artist}</small>
+                <span>
+                  网易云音乐 <ArrowUpRight size={16} />
+                </span>
+              </span>
+            </a>
+          </section>
+        )}
         <Link className="next-show" to={'/live/' + other.id}>
           <small>另一面 / {other.event}</small>
           <span className={other.id + '-name'}>{other.title}</span>

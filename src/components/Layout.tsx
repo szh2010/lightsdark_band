@@ -7,22 +7,9 @@ import { shows } from '@/data/shows'
 import Navbar from './Navbar'
 
 function Opening() {
-  const [show, setShow] = useState(() => {
-    try {
-      return (
-        !localStorage.getItem('lightsdark-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches
-      )
-    } catch {
-      return false
-    }
-  })
+  const [show, setShow] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches)
   useEffect(() => {
     if (!show) return
-    try {
-      localStorage.setItem('lightsdark-intro', 'yes')
-    } catch {
-      /* optional */
-    }
     const end = () => setShow(false)
     const timer = setTimeout(end, 2250)
     window.addEventListener('keydown', end)
@@ -110,7 +97,7 @@ export default function Layout() {
         </footer>
       )}
 
-      {home && <Opening />}
+      <Opening />
     </div>
   )
 }

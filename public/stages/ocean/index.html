@@ -12,7 +12,7 @@
 /* ============================================================
    REACH OUT — LIVE SIDE SCREEN
    千禧海盐转播 × 傍晚蓝调海岸
-   Canvas 2D 程序化背景 / 69 页
+   Canvas 2D 程序化背景 / 70 页
    ============================================================ */
 :root{
   --sky-blue:#1E78FF;
@@ -287,18 +287,11 @@ body[data-stage="night-beach"] #readability{
 .anim-extrudeIn{animation:extrudeIn var(--dur,1100ms) cubic-bezier(.2,.8,.25,1) var(--delay,0ms) both}
 .anim-hollowIn{animation:hollowIn var(--dur,1150ms) cubic-bezier(.18,.8,.25,1) var(--delay,0ms) both}
 
-/* ---------- 消散 ---------- */
+/* 片尾歌词只改变透明度，保持字距和位置。 */
+@keyframes lyricFadeOut{from{opacity:1}to{opacity:0}}
 .lyric-box.is-dissolving{
-  opacity:0;
-  filter:blur(22px);
-  transform:translate(-50%,-50%) scale(.985);
-  transition:opacity var(--dissolve-dur,3000ms) ease-in,filter var(--dissolve-dur,3000ms) ease-in,transform var(--dissolve-dur,3000ms) ease-in;
+  animation:lyricFadeOut var(--dissolve-dur,3400ms) ease-in-out forwards;
 }
-.lyric-box.is-dissolving .line{
-  letter-spacing:calc(var(--ls,.01em) + .24em)!important;
-  transition:letter-spacing var(--dissolve-dur,3000ms) ease-in;
-}
-.lyric-box.is-dissolving .member-card,.lyric-box.is-dissolving .thanks-panel{opacity:0;transition:opacity var(--dissolve-dur,3000ms) ease-in}
 
 /* ---------- 成员名单（仅保留姓名与角色） ---------- */
 .member-card{
@@ -397,52 +390,120 @@ body[data-stage="night-beach"] .fx-keyword{
 body[data-stage="night-beach"] .font-hand.fx-gradient{
   --night-ink:drop-shadow(0 2px 2px rgba(2,11,24,.85)) drop-shadow(0 0 8px rgba(4,17,33,.46))
 }
-.thanks-site{
-  margin-top:.55em;
-  font:500 20px/1.5 var(--font-sans);
-  letter-spacing:.08em;
-  word-spacing:.36em;
-  color:#F3F8FF;
-  text-shadow:0 2px 4px rgba(2,10,24,.9),0 0 12px rgba(4,16,32,.6);
-  animation:fadeUp 950ms ease 1650ms both;
+/* 片尾唱片页。以外框字号为相对单位，横竖屏均让出控制栏。 */
+.lyric-box.promo{
+  width:88em;max-width:none;display:grid;justify-items:center;gap:3.2em;
+  text-align:center;isolation:isolate;color:#f5faff;
+  text-shadow:0 2px 5px #030f24,0 0 18px rgba(1,11,29,.76);
 }
-.thanks-site span,.thanks-site strong{display:inline-block;white-space:nowrap}
-.thanks-site strong{
-  font:600 1.26em/1.35 var(--font-sans);
-  letter-spacing:.03em;
-  word-spacing:normal;
-  color:#C4E8FF;
-  text-shadow:0 2px 4px rgba(2,10,24,.95),0 0 14px rgba(147,212,255,.32);
+.promo::before{
+  content:"";position:absolute;inset:-14% -8%;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse closest-side,rgba(3,14,34,.68),rgba(3,14,34,.28) 61%,transparent);
+}
+.promo a{color:inherit;pointer-events:auto;text-decoration:none}
+.promo a:focus-visible,.promo-code:focus-visible{outline:3px solid #ffe6b5;outline-offset:6px}
+.promo-head{width:100%;animation:fadeUp 900ms ease-out both}
+.thanks-signoff{
+  font:600 5.9em/1.12 var(--font-hand);color:#fff1d4;
+  text-shadow:0 2px 5px #071225,0 0 .28em rgba(255,221,155,.32);
 }
 .thanks-greeting{
-  display:block;
-  text-wrap:balance;
-  margin-top:.1em;
-  font-size:.68em;
-  line-height:1.3;
-  color:#E5F5FF;
-  text-shadow:0 2px 4px rgba(2,10,24,.9),0 0 16px rgba(164,219,255,.3);
-  animation:fadeUp 1050ms ease 1250ms both;
+  margin-top:.08em;font:600 3.15em/1.22 var(--font-hand);color:#e5f5ff;
+  text-wrap:balance;animation:fadeUp 980ms ease-out .24s both;
 }
-.thanks-signoff{
-  margin-top:clamp(22px,3vw,48px);
-  font-family:var(--font-hand);
-  font-weight:700;
-  font-size:clamp(28px,5vw,88px);
-  line-height:1.18;
-  color:#FFF1D4;
-  text-shadow:0 2px 4px rgba(2,10,24,.84),0 0 20px rgba(255,230,182,.26);
-  animation:fadeUp 1200ms ease 950ms both;
+.promo-release{
+  width:100%;display:grid;grid-template-columns:28em 1fr 21em;
+  align-items:center;justify-items:center;column-gap:1.2em;
 }
+.promo-sleeve{
+  position:relative;display:block;width:100%;height:20.5em;
+  animation:fadeUp 920ms ease-out .12s both;
+}
+.promo-cover{
+  position:absolute;left:.65em;top:0;width:20.5em;height:20.5em;
+  transform:rotate(-4deg);border:1px solid rgba(229,241,255,.55);
+  box-shadow:0 .5em 1.35em #000a,0 0 2.6em #9dcfff29;
+}
+.promo-vinyl{
+  position:absolute;right:.75em;top:.5em;width:19.5em;height:19.5em;
+  border-radius:50%;border:1px solid #a7d7ff77;
+  box-shadow:0 .48em 1em #03091488,inset 0 0 0 .24em #070b12;
+  background:
+    radial-gradient(circle,#0d1627 2%,#b0d3eb 2.4%,#557698 21%,#0e1622 22%,transparent 23%),
+    repeating-radial-gradient(circle,transparent 0 2px,#bbd8f42b 2.5px,transparent 3.3px),
+    conic-gradient(from 12deg,#080d14,#20334a 10%,#7b93a8 15%,#111a28 21%,#050811 30%,#374763 43%,#0c121a 50%,#53657e 65%,#04080d 75%,#252e3e 92%,#080d14);
+  animation:recordReveal 1.4s cubic-bezier(.21,.76,.24,1) .45s both;
+}
+@keyframes recordReveal{from{transform:translateX(-31%) rotate(-27deg)}to{transform:translateX(0) rotate(0deg)}}
+.promo-track{width:100%;min-width:0;animation:fadeUp 960ms ease-out .32s both}
+.promo-intro{
+  display:flex;align-items:center;justify-content:center;gap:1em;
+  color:#ffe9bf;font:500 1.46em/1.5 var(--font-sans);letter-spacing:.16em;
+}
+.promo-intro::before,.promo-intro::after{content:"";width:2em;height:1px;background:#ffe6b6ab}
+.promo-title{
+  display:block;margin:.11em auto .18em;
+  font:italic 400 5.85em/.98 Georgia,"Times New Roman",serif;
+  color:#fffaf0;letter-spacing:-.035em;text-wrap:balance;
+  text-shadow:0 2px 6px #051326,0 0 .3em #b6ddff55;
+}
+.promo-by{font:400 1.65em/1.5 var(--font-sans);color:#e4f4ff;white-space:nowrap}
+.promo-by i{font:italic 1.06em Georgia,serif;color:#ffe8b8;margin-right:.2em}
+.promo-by b{font-weight:600;letter-spacing:.1em}
+.promo-by span{font-size:.84em}
+.promo-code{
+  pointer-events:auto;cursor:zoom-in;border:0;background:none;padding:0;
+  font:inherit;color:#f8fbff;text-shadow:inherit;display:grid;justify-items:center;
+  gap:.82em;align-content:center;
+}
+.promo-code img{display:block;background:white;image-rendering:pixelated;box-shadow:0 .3em 1.4em #01071480}
+.promo-code span{font:500 1.28em/1.35 var(--font-sans);letter-spacing:.09em}
+.promo-foot{
+  display:flex;align-items:center;justify-content:center;gap:1.45em;
+  font-family:var(--font-sans);animation:fadeUp 1s ease .66s both;
+}
+.promo-foot b{font-weight:600;font-size:2.04em;letter-spacing:.14em;color:#ffe9c5}
+.promo-star{
+  display:inline-block;width:1.06em;height:1.45em;background:#ffe3a3;
+  clip-path:polygon(50% 0,62% 39%,100% 50%,62% 61%,50% 100%,38% 61%,0 50%,38% 39%);
+}
+.thanks-site span{font-size:1.42em;letter-spacing:.08em}
+.thanks-site a{font:700 2.85em/1.25 var(--font-sans);margin-left:.3em;color:#d2efff;text-shadow:0 2px 5px #030f24,0 0 .42em #95cfff66;letter-spacing:.03em}
+.promo a:hover{color:#ffeece}
+.promo [hidden]{display:none}
+.promo-release:has(.promo-code[hidden]){grid-template-columns:28em 1fr}
+.promo-release:has(.promo-sleeve[hidden]){grid-template-columns:1fr 21em}
+.promo-release:has(.promo-code[hidden]):has(.promo-sleeve[hidden]){grid-template-columns:1fr}
+.promo.tall{width:90em;gap:5em}
+.tall .thanks-signoff{font-size:8em}
+.tall .thanks-greeting{font-size:5em}
+.tall .promo-release{grid-template-columns:1fr 1fr;row-gap:4em}
+.tall .promo-release:has([hidden]){grid-template-columns:1fr}
+.tall .promo-sleeve{width:28em;font-size:1.44em}
+.tall .promo-track{grid-column:1/-1;grid-row:1;font-size:1.52em}
+.tall .promo-intro{font-size:clamp(1.46em,13px,2.5em)}
+.tall .promo-title{font-size:4.8em}
+.tall .promo-by{font-size:clamp(1.65em,14px,2.8em)}
+.tall .promo-code{font-size:1.64em}
+.tall .promo-code span{font-size:clamp(1.28em,11px,2em)}
+.tall .promo-foot{font-size:1.7em;flex-direction:column;gap:.35em}
+.tall .promo-foot b{font-size:clamp(2.04em,15px,2.6em)}
+.tall .promo-star{display:none}
+.tall .thanks-site span{font-size:clamp(1.42em,12px,2em)}
+.tall .thanks-site a{display:block;margin:.1em 0 0}
+/* Keep the entrance animations intact while the code fills the screen. */
+.promo.qr-open .promo-head,.promo.qr-open .promo-sleeve,.promo.qr-open .promo-track,.promo.qr-open .promo-foot{position:absolute;visibility:hidden}
+.promo.qr-open .promo-release{display:block}
+.promo.qr-open .promo-code{margin:auto;cursor:zoom-out;font-size:1.38em}
+.promo.tall.qr-open .promo-code{font-size:2.2em}
 
 @media(max-height:480px) {
   .thanks-rule {margin:5px 0}
   .thanks-grid {gap:.1em .66em}
-  .thanks-heading,.thanks-signoff,.thanks-site {margin-top:4px}
+  .thanks-heading {margin-top:4px}
 }
 @media(max-width:600px) {
   .thanks-grid {gap:.26em .75em}
-  .thanks-site {letter-spacing:.02em}
   .line.is-wrapped {text-wrap:balance}
 }
 /* 花体手写溢出修复：渐变背景绘制到带出血区的伪元素上，避免花体笔画被行盒裁切 */
@@ -632,9 +693,36 @@ body:not(.has-shower) .ro-shower i{animation-play-state:paused}
   <div id="grain" aria-hidden="true"></div>
 </div>
 
+<template id="promo-template">
+  <header class="promo-head">
+    <div class="thanks-signoff"></div>
+    <div class="thanks-greeting"></div>
+  </header>
+  <div class="promo-release">
+    <a class="promo-sleeve" target="_blank" rel="noopener noreferrer">
+      <span class="promo-vinyl" aria-hidden="true"></span>
+      <img class="promo-cover" src="./december-fantasy.jpg" width="1170" height="1170" alt="">
+    </a>
+    <div class="promo-track">
+      <div class="promo-intro">欢迎收听原创单曲</div>
+      <a class="promo-title" target="_blank" rel="noopener noreferrer"></a>
+      <div class="promo-by"><i>by</i> <b></b><span></span></div>
+    </div>
+    <button type="button" class="promo-code" aria-pressed="false" aria-keyshortcuts="Q" aria-label="放大或还原网易云音乐二维码" title="点击或按 Q 放大 / 还原二维码">
+      <img src="./december-fantasy-qr.png" width="584" height="584" data-modules="73" alt="December Fantasy 网易云音乐二维码">
+      <span>扫码收听 · 网易云音乐</span>
+    </button>
+  </div>
+  <footer class="promo-foot">
+    <b>暗夜星空乐队</b>
+    <span class="promo-star" aria-hidden="true"></span>
+    <div class="thanks-site"><span></span> <a target="_blank" rel="noopener noreferrer"></a></div>
+  </footer>
+</template>
+
 <script src="../replay.js"></script>
 <script>
-/* 保留现场侧屏的全部 69 页。网页中的翻页和淡出由 replay.js 统一控制。 */
+/* 保留现场侧屏的全部 70 页。网页中的翻页和淡出由 replay.js 统一控制。 */
 const CONFIG = {
   "sizeScale": 1,
   "maxWidthVW": 0.86,
@@ -2424,9 +2512,8 @@ const CONFIG = {
       "vAlign": "middle",
       "wash": "rgba(255,176,103,.10)",
       "exit": "dissolve",
-      "exitAt": 6200,
       "exitDur": 3400,
-      "exitAuto": false
+      "exitAuto": true
     },
     {
       "stage": "night-beach",
@@ -2462,6 +2549,19 @@ const CONFIG = {
       "align": "center",
       "vAlign": "middle",
       "wash": "rgba(166,208,241,.08)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "CREDITS",
+      "type": "member",
+      "role": "背景 / 灯光",
+      "name": "宋子恒",
+      "rotate": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "vAlign": "middle",
+      "wash": "rgba(166,208,241,.06)"
     },
     {
       "stage": "night-beach",
@@ -2557,19 +2657,6 @@ const CONFIG = {
     {
       "stage": "night-beach",
       "section": "CREDITS",
-      "type": "member",
-      "role": "背景 / 灯光",
-      "name": "宋子恒",
-      "rotate": 0,
-      "offsetX": 0,
-      "offsetY": 0,
-      "align": "center",
-      "vAlign": "middle",
-      "wash": "rgba(166,208,241,.06)"
-    },
-    {
-      "stage": "night-beach",
-      "section": "CREDITS",
       "type": "thanks",
       "heading": "SPECIAL THANKS",
       "subheading": "特别感谢",
@@ -2614,19 +2701,30 @@ const CONFIG = {
         "余倩雯老师",
         "糖豆导演老师"
       ],
-      "signoff": "Thank you for reaching out",
-      "greeting": "Happy New Year! Wishing you all joy and success in 2027!",
       "rotate": 0,
       "offsetX": 0,
       "offsetY": 0,
       "align": "center",
       "vAlign": "middle",
-      "wash": "rgba(255,176,103,.06)",
+      "wash": "rgba(255,176,103,.06)"
+    },
+    {
+      "stage": "night-beach",
+      "section": "CREDITS",
+      "type": "promo",
+      "song": "December Fantasy",
+      "artist": "陆暄妍",
+      "alias": "uc海",
+      "songUrl": "https://y.music.163.com/m/song?id=3677630401&fx-wxqd=&playerUIModeId=11537036&ts-wakeup-reversal=&app_version=9.6.43&fx-wechatnew=t1&fx-wordtest=&fx-listentest=t3&dlt=0846&uct2=6N3fOgfaUm3IygSIzIwWRQ%3D%3D&PlayerStyles_SynchronousSharing=&H5_DownloadVIPGift=&ts-wakeup=t1",
+      "wash": "rgba(166,208,241,.06)",
+      "signoff": "Thank you for reaching out",
+      "greeting": "Happy New Year! Wishing you all joy and success in 2027!",
       "websiteLabel": "欢迎访问我们的网站",
       "website": "band.lightsdark.com"
     }
   ],
-  "handScale": 1.55
+  "handScale": 1.55,
+  "creditHoldMs": 400
 };
 
 /* ============================================================
@@ -3485,28 +3583,63 @@ function buildThanks(box, s){
     cell.style.setProperty('--name-delay',(180+i*34)+'ms');
     grid.appendChild(cell);
   });
-  const signoff = document.createElement('div');
-  signoff.className = 'thanks-signoff';
-  signoff.textContent = s.signoff || 'Thank you for reaching out';
-  if (s.greeting){
-    const greeting = document.createElement('span');
-    greeting.className = 'thanks-greeting';
-    greeting.textContent = s.greeting;
-    signoff.appendChild(greeting);
-  }
-  panel.append(kicker,heading,rule,grid,signoff);
-  if(s.website){
-    const site = document.createElement('div');
-    site.className = 'thanks-site';
-    const label = document.createElement('span');
-    label.textContent = s.websiteLabel;
-    const domain = document.createElement('strong');
-    domain.textContent = s.website;
-    site.append(label,' ',domain);
-    panel.appendChild(site);
-  }
+  panel.append(kicker,heading,rule,grid);
   box.appendChild(panel);
   fitThanks(panel,grid,s);
+}
+
+function buildPromo(box, s){
+  box.classList.add('promo');
+  box.appendChild(document.getElementById('promo-template').content.cloneNode(true));
+  const find = selector => box.querySelector(selector);
+  find('.thanks-signoff').textContent = s.signoff;
+  find('.thanks-greeting').textContent = s.greeting;
+  find('.thanks-site span').textContent = s.websiteLabel;
+  const site = find('.thanks-site a');
+  site.textContent = s.website;
+  site.href = 'https://' + s.website;
+  find('.promo-cover').alt = s.song + ' 单曲封面';
+  find('.promo-title').textContent = s.song;
+  find('.promo-title').href = find('.promo-sleeve').href = s.songUrl;
+  find('.promo-by b').textContent = s.artist;
+  find('.promo-by span').textContent = '（' + s.alias + '）';
+  const button = find('.promo-code');
+  button.addEventListener('click',togglePromoQR);
+  find('.promo-code img').addEventListener('error',() => {
+    if (box.classList.contains('qr-open')) togglePromoQR();
+    button.hidden = true;
+    if (box === activeBox) fitPromo(box);
+  });
+  find('.promo-cover').addEventListener('error',() => {
+    find('.promo-sleeve').hidden = true;
+    if (box === activeBox) fitPromo(box);
+  });
+}
+
+function togglePromoQR(){
+  if (!activeBox || !activeBox.classList.contains('promo')) return;
+  if (activeBox.querySelector('.promo-code').hidden) return;
+  const zoom = activeBox.classList.toggle('qr-open');
+  activeBox.querySelector('.promo-code').setAttribute('aria-pressed',String(zoom));
+  fitPromo(activeBox);
+}
+
+function fitPromo(box){
+  const free = Math.max(1,document.getElementById('replay').getBoundingClientRect().top - 12);
+  const tall = W < free * 1.19;
+  const zoom = box.classList.contains('qr-open');
+  box.classList.toggle('tall',tall);
+  const unit = Math.min(W / 100,free / (tall ? 114 : 46));
+  box.style.fontSize = unit + 'px';
+  // Use a whole number of device pixels per QR module, including its white border.
+  const img = box.querySelector('.promo-code img');
+  const pitch = Number(img.dataset.modules) / (window.devicePixelRatio || 1);
+  const limit = zoom ? Math.min(W*.88,free*.81) : unit * (tall ? 40 : 20.4);
+  const side = Math.max(1,Math.floor(limit / pitch)) * pitch;
+  img.style.width = img.style.height = side + 'px';
+  if (box.offsetHeight > free) box.style.fontSize = unit * free / box.offsetHeight * .97 + 'px';
+  const room = free - box.offsetHeight;
+  box.style.top = Math.round(Math.min(H/2,free/2 + Math.max(0,room)*.28)) + 'px';
 }
 
 const MIN_SINGLE_LINE_FONT = 26;
@@ -3570,19 +3703,13 @@ function fitMember(card, s){
 }
 
 function fitThanks(panel, grid, s){
-  const site = panel.querySelector('.thanks-site');
-  const signoff = panel.querySelector('.thanks-signoff');
   const heading = panel.querySelector('.thanks-heading');
   const kicker = panel.querySelector('.thanks-kicker');
   let gridSize = clamp(H*.029,18,31) * (CONFIG.sizeScale || 1);
-  const siteBase = clamp(Math.min(W*.019,H*.035),14,34);
-  const signoffBase = clamp(W*.05,28,88);
   const headingBase = clamp(W*.026,26,48);
   const kickerBase = clamp(W*.0085,10,16);
   const applyScale = factor => {
     grid.style.setProperty('--thanks-size',Math.max(11,gridSize*factor)+'px');
-    if (site) site.style.fontSize = Math.max(12,siteBase*factor)+'px';
-    if (signoff) signoff.style.fontSize = Math.max(24,signoffBase*factor)+'px';
     if (heading) heading.style.fontSize = Math.max(18,headingBase*factor)+'px';
     if (kicker) kicker.style.fontSize = Math.max(9,kickerBase*factor)+'px';
   };
@@ -3608,6 +3735,7 @@ function fitThanks(panel, grid, s){
 
 function fitAll(){
   if (!activeBox || !activeSlide) return;
+  if (activeSlide.type === 'promo') return fitPromo(activeBox);
   if (activeSlide.type === 'member'){
     fitMember(activeBox.querySelector('.member-card'),activeSlide);
     return;
@@ -3673,7 +3801,7 @@ function renderSlide(index){
   current = index;
   const s = normalizeSlide(CONFIG.slides[index]);
   document.body.classList.toggle('has-shower',s.stage==='night-beach' &&
-    (s.section==='FINAL CHORUS' || s.section==='OUTRO'));
+    (s.section==='FINAL CHORUS' || s.section==='OUTRO' || s.section==='CREDITS'));
   activeSlide = s;
   activeLines = [];
   lyricsEl.classList.remove('is-leaving');
@@ -3686,6 +3814,7 @@ function renderSlide(index){
 
   if (s.type === 'member') buildMember(box,s);
   else if (s.type === 'thanks') buildThanks(box,s);
+  else if (s.type === 'promo') buildPromo(box,s);
   else buildLyrics(box,s);
 
   lyricsEl.appendChild(box);
@@ -3696,7 +3825,26 @@ function renderSlide(index){
   document.body.dataset.slide = String(index+1);
 }
 
+// The Auto side screen advances after the last staggered entrance, including
+// its delay. The shared replay controller owns pause, seeking and the timer.
+function creditTiming(slide, box){
+  if (slide.type === 'promo' || (slide.section !== 'CREDITS' && slide.exit !== 'dissolve')) return;
+  const effects = box.getAnimations?.({subtree:true}) || [];
+  const endTimes = effects.map(effect => effect.effect.getComputedTiming().endTime).filter(Number.isFinite);
+  const entered = reduceMotion ? 0 : Math.ceil(Math.max(0,...endTimes));
+  const hold = entered + CONFIG.creditHoldMs;
+  if (slide.exit !== 'dissolve') return {duration:hold};
+  const fadeAt = slide.exitAt ?? hold;
+  return {fadeAt,duration:fadeAt + (reduceMotion ? 0 : slide.exitDur) + 80};
+}
+
 function bindEvents(){
+  document.addEventListener('keydown',e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.key.toLowerCase() !== 'q') return;
+    if (activeSlide?.type !== 'promo' || e.target.closest('select')) return;
+    e.preventDefault();
+    if (!e.repeat) togglePromoQR();
+  });
   window.addEventListener('resize',() => {
     if (resizeTimer) clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
@@ -3840,7 +3988,7 @@ function init(){
   bindEvents();
   mountReplay({
     stage:app, slides:CONFIG.slides, render:renderSlide, leak:lightLeakEl,
-    leaving:'is-leaving', dissolve:'is-dissolving'
+    leaving:'is-leaving', dissolve:'is-dissolving', getTiming:creditTiming
   });
   syncMotion();
 }

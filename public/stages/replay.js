@@ -1,5 +1,4 @@
-// The original side screens advanced by hand. Keep their entrance and
-// karaoke timings, then leave enough time to read the last highlighted word.
+// For cues without authored timings, leave enough time to read the last highlighted word.
 function pageDuration(slide) {
   if (slide.type === 'member') return 2950
   const lines = slide.lines || [slide]
@@ -30,7 +29,7 @@ function pageDuration(slide) {
   return Math.max(hold + 1550, Math.min(5200, 2300 + 190 * words))
 }
 
-function mountReplay({ stage, slides, render, leaving, dissolve, leak }) {
+function mountReplay({ stage, slides, render, leaving, dissolve, leak, getTiming }) {
   const query = new URLSearchParams(location.search)
   const total = slides.length
   const lyrics = document.getElementById('lyrics')
@@ -53,12 +52,16 @@ function mountReplay({ stage, slides, render, leaving, dissolve, leak }) {
           [1, '暖场'],
           [3, '歌名'],
           [4, '歌词'],
-          [10, '副歌'],
+          [10, '预副歌'],
+          [16, '副歌'],
           [22, '第二段'],
           [28, '副歌再现'],
-          [40, '尾声'],
+          [40, '桥段'],
+          [45, '最终副歌'],
+          [57, '尾声'],
           [60, '演职人员'],
           [69, '特别感谢'],
+          [70, '片尾单曲'],
         ]
   const controls = document.createElement('nav')
   controls.id = 'replay'
@@ -106,6 +109,7 @@ function mountReplay({ stage, slides, render, leaving, dissolve, leak }) {
   let transitionTimer, leakTimer, pageTimer
   let startedAt = null
   let elapsed = 0
+  let duration, fadeAt
   let dissolving = false
   const frozen = new Set()
   const suspended = () => !playing || seeking || document.hidden
@@ -118,10 +122,8 @@ function mountReplay({ stage, slides, render, leaving, dissolve, leak }) {
 
   function startClock() {
     if (suspended() || transitionTimer || startedAt !== null || index === total - 1) return
-    const slide = slides[index]
-    const duration = pageDuration(slide)
-    const shouldFade = slide.exit === 'dissolve' && !reduced.matches && !dissolving
-    const deadline = shouldFade ? duration - slide.exitDur : duration
+    const shouldFade = fadeAt != null && !reduced.matches && !dissolving
+    const deadline = shouldFade ? fadeAt : duration
     startedAt = performance.now()
     pageTimer = setTimeout(
       () => {
@@ -217,6 +219,12 @@ function mountReplay({ stage, slides, render, leaving, dissolve, leak }) {
       transitionTimer = 0
       render(index)
       lyrics.classList.remove(leaving)
+      // Measure once, before a seek settles the entrance. Pausing must not
+      // shorten the cue or restart its clock on resume.
+      const slide = slides[index]
+      const timing = getTiming?.(slide, lyrics.firstElementChild)
+      duration = timing?.duration ?? pageDuration(slide)
+      fadeAt = timing ? timing.fadeAt : slide.exit === 'dissolve' ? duration - slide.exitDur : null
       if (still) {
         // Finish only this cue's entrance. Resuming after a seek should not
         // replay the entrance or leave the text stuck at opacity zero.
@@ -290,7 +298,7 @@ function mountReplay({ stage, slides, render, leaving, dissolve, leak }) {
         show(total - 1)
         break
       case ' ':
-        if (event.target.closest('button') && event.target.matches(':focus-visible')) return
+        if (event.target.closest('button:focus-visible, .promo-code')) return
         if (!event.repeat) toggle()
         break
       default:
@@ -302,7 +310,7 @@ function mountReplay({ stage, slides, render, leaving, dissolve, leak }) {
   let gesture
   stage.addEventListener('pointerdown', (event) => {
     gesture = null
-    if (!event.isPrimary || event.button !== 0) return
+    if (!event.isPrimary || event.button !== 0 || event.target.closest('a,button')) return
     gesture = { x: event.clientX, y: event.clientY, id: event.pointerId }
     stage.setPointerCapture(event.pointerId)
   })
